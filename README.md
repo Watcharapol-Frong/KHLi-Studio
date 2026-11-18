@@ -1,11 +1,27 @@
-<div align="center">
+# KHLi / RASTER/27
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Three-day conference website on pixels, type, interfaces, and systems.
 
-  <h1>Built with AI Studio</h2>
+## Getting Started
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+### 1. Install dependencies
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+```bash
+npm install
+```
 
-</div>
+### 2. Run development server
+
+```bash
+npm run dev
+```
+
+The development server will start at `http://localhost:3000`.
+
+### 3. Build for production
+
+```bash
+npm run build
+```
+
+The static production files will be generated in the `dist/` directory, ready to deploy to GitHub Pages, Vercel, Netlify, or Cloudflare Pages.
