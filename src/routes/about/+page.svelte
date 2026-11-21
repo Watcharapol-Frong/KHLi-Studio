@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { ABOUT_CONTENT, FAQ, HERO_COPY, SITE_META, TEAM } from '$lib/data/site';
   import { svgPixelIcon } from '$lib/utils/bitmap';
   import FourPillarsSection from '$lib/components/FourPillarsSection.svelte';
@@ -6,6 +7,22 @@
 
   const plusSvg = svgPixelIcon('plus', 16);
   const minusSvg = svgPixelIcon('minus', 16);
+
+  const visibleTeam = TEAM.filter((m) => !m.hiddenFromTeam);
+  let readyPhotos = $state<Record<string, string>>({});
+  let revealedId = $state<string | null>(null);
+
+  onMount(() => {
+    for (const member of visibleTeam) {
+      if (!member.photo) continue;
+      const photoUrl = member.photo;
+      const probe = new Image();
+      probe.onload = () => {
+        readyPhotos[member.id] = photoUrl;
+      };
+      probe.src = photoUrl;
+    }
+  });
 </script>
 
 <svelte:head>
@@ -69,21 +86,41 @@
 
 <FourPillarsSection />
 
-<section class="sec" id="team" data-surface="paper" data-pager="Creators">
+<section class="sec" id="team" data-surface="paper" data-pager="Team">
   <div class="grid">
-    <p class="col-1-3 t-micro">(Creators)</p>
+    <p class="col-1-3 t-micro">(Team · ทีมงาน)</p>
     <div class="col-5-12">
-      <h2 class="t-h2">เบื้องหลัง khli.studio</h2>
+      <h2 class="t-h2">ผู้คนเบื้องหลัง khli.studio</h2>
       <p class="t-body" style="margin-top:16px;">
-        คลี่ให้เรื่องที่สำรวจเป็นศูนย์กลาง โดยมีทีมค้นคว้า ออกแบบข้อมูล และพัฒนาเครื่องมือทำงานร่วมกัน
-        (ลองชี้ที่ภาพเพื่อสลับคู่สีพิกเซล 32 × 32)
+        ทีมทำงานที่ร่วมกันค้นคว้าข้อมูล ออกแบบภาพ และพัฒนาเรื่องเล่าของคลี่
       </p>
     </div>
     <div class="col-full speakers-preview-grid">
-      {#each TEAM.slice(0, 2) as member (member.id)}
+      {#each visibleTeam as member (member.id)}
+        {@const photoSrc = readyPhotos[member.id]}
+        {@const hasPhoto = Boolean(photoSrc)}
         <figure class="speaker-card">
           <div class="speaker-card-link">
-            <PortraitCanvas {member} />
+            <div
+              class="team-portrait-wrap"
+              class:has-photo={hasPhoto}
+              class:is-revealed={revealedId === member.id}
+            >
+              <PortraitCanvas {member} />
+              {#if photoSrc}
+                <img
+                  class="team-portrait-photo is-loaded"
+                  src={photoSrc}
+                  alt={member.name}
+                />
+                <button
+                  type="button"
+                  class="team-portrait-hit"
+                  aria-label="สลับดูรูปจริงของ {member.name}"
+                  onclick={() => (revealedId = revealedId === member.id ? null : member.id)}
+                ></button>
+              {/if}
+            </div>
             <div class="speaker-card-figcap">
               <h3 class="t-lead speaker-card-name">{member.name}</h3>
               <p class="t-micro speaker-card-role">{member.role} · {member.city}</p>

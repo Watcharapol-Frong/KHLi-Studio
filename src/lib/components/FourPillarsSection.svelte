@@ -64,14 +64,11 @@
   <div class="grid tracks-grid">
     {#each TOPICS as topic (topic.id)}
       <div class="track-fig">
-        <a
-          class="track-panel-btn"
+        <article
+          class="track-panel-card"
           data-track={topic.id}
           style="--track-band:{topic.panelBand}"
-          href="/stories?topic={topic.id}"
-          aria-label="{topic.title}: {topic.tagline}"
           onmouseenter={() => playWeave(topic.id)}
-          onfocus={() => playWeave(topic.id)}
         >
           <svg
             class="track-panel-svg"
@@ -93,31 +90,14 @@
           <div class="track-card-body">
             <div>
               <p class="t-micro" style="margin-bottom:6px;opacity:0.78;">({topic.roleLabel})</p>
-              <p class="track-card-title">{topic.title}</p>
+              <h3 class="track-card-title">{topic.title}</h3>
               <p class="t-body" style="margin-top:8px;font-weight:600;color:var(--ink);">
                 {topic.tagline}
               </p>
               <p class="t-small track-card-desc">{topic.desc}</p>
             </div>
-            <div class="track-card-foot" style="justify-content:flex-end;">
-              <svg
-                class="track-card-arrow"
-                width="14"
-                height="14"
-                viewBox="0 0 14 14"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2 12L12 2M12 2H4M12 2V10"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="square"
-                />
-              </svg>
-            </div>
           </div>
-        </a>
+        </article>
       </div>
     {/each}
   </div>
