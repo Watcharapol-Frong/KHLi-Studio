@@ -119,7 +119,7 @@
             <div class="t-small day-session-title">{story.title}</div>
             <div class="t-micro day-session-meta">
               <span>{story.steps.length} interactive frames</span>
-              <span class="track-chip track-chip-{story.topic}">{tp.label}</span>
+              <span class="track-chip track-chip-{story.topic}">{story.category}</span>
             </div>
           </a>
         {/each}
@@ -142,12 +142,12 @@
           {@const tp = topicById(article.topic)}
           <a class="day-session-row" href="/articles/{article.slug}" data-track={article.topic}>
             <div class="t-micro tnum">
-              {article.publishedAt} · {article.category} · {article.readTime}
+              {article.publishedAt} · {article.readTime}
             </div>
             <div class="t-small day-session-title">{article.title}</div>
             <div class="t-micro day-session-meta">
               <span>{article.subtitle.slice(0, 62)}…</span>
-              <span class="track-chip track-chip-{article.topic}">{tp.label}</span>
+              <span class="track-chip track-chip-{article.topic}">{article.category}</span>
             </div>
           </a>
         {/each}

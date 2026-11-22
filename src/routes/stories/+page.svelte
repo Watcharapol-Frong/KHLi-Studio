@@ -1,39 +1,55 @@
 <script lang="ts">
-  import { page } from '$app/state';
-  import { SITE_META, TOKENS, TOPICS, memberById, topicById, type TopicId } from '$lib/data/site';
-  import { STORIES } from '$lib/data/stories';
+  import { onMount } from 'svelte';
+  import { SITE_META, memberById, topicById } from '$lib/data/site';
+  import { STORIES, STORY_CATEGORIES, type StoryCategory } from '$lib/data/stories';
+  import { buildWeaveSvg } from '$lib/utils/weaves';
   import { normText } from '$lib/utils/rng';
+  import { motionStore } from '$lib/stores/motion.svelte';
 
   let query = $state('');
-  let selectedTopics = $state<TopicId[]>([]);
+  let selectedCategory = $state<StoryCategory | 'all'>('all');
 
-  $effect(() => {
-    const param = page.url.searchParams.get('topic') as TopicId | null;
-    if (param && TOPICS.some((t) => t.id === param)) {
-      selectedTopics = [param];
-    }
-  });
+  let phases = $state<Record<string, number>>(
+    Object.fromEntries(STORIES.map((s) => [s.id, 0]))
+  );
+  const busy: Record<string, boolean> = {};
+  const timers: Record<string, number> = {};
 
-  function toggleTopic(id: TopicId) {
-    if (selectedTopics.includes(id)) {
-      selectedTopics = selectedTopics.filter((t) => t !== id);
-    } else {
-      selectedTopics = [...selectedTopics, id];
-    }
+  function playWeave(key: string) {
+    if (!motionStore.on || busy[key]) return;
+    busy[key] = true;
+    let step = 0;
+    timers[key] = window.setInterval(() => {
+      step++;
+      phases[key] = step % 6;
+      if (step >= 6) {
+        window.clearInterval(timers[key]);
+        phases[key] = 0;
+        busy[key] = false;
+      }
+    }, 90);
   }
+
+  onMount(() => {
+    return () => {
+      Object.values(timers).forEach((t) => window.clearInterval(t));
+    };
+  });
 
   function clearFilters() {
     query = '';
-    selectedTopics = [];
+    selectedCategory = 'all';
   }
 
   const filtered = $derived.by(() => {
     const q = normText(query.trim());
     return STORIES.filter((story) => {
-      if (selectedTopics.length > 0 && !selectedTopics.includes(story.topic)) return false;
+      if (selectedCategory !== 'all' && story.category !== selectedCategory) return false;
       if (q) {
         const authors = story.authorIds.map((id) => memberById(id).name).join(' ');
-        const hay = normText(`${story.title} ${story.subtitle} ${story.summary} ${authors}`);
+        const hay = normText(
+          `${story.title} ${story.subtitle} ${story.summary} ${story.category} ${authors}`
+        );
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -45,7 +61,7 @@
   <title>Stories{SITE_META.siteTitleSuffix}</title>
   <meta
     name="description"
-    content="Interactive scrollytelling investigations and data visualisations by KHLi Studio."
+    content="สำรวจเรื่องใกล้ตัวผ่านข้อมูลและภาพเล่าเรื่องแบบ Interactive Scrollytelling จาก KHLi Studio"
   />
 </svelte:head>
 
@@ -53,80 +69,111 @@
   <div class="grid">
     <p class="col-1-3 t-micro">(Stories)</p>
     <div class="col-5-12">
-      <h1 class="t-h1" tabindex="-1">Interactive scrollytelling.</h1>
+      <h1 class="t-h1" tabindex="-1">สำรวจเรื่องใกล้ตัวผ่านข้อมูลและภาพเล่าเรื่อง</h1>
       <p class="t-body" style="margin-top:16px;">
-        Visual investigations built with Svelte and D3.js. Scroll frame by frame to inspect how
-        public systems work, with source datasets linked at the bottom of every story.
+        งานเล่าเรื่องแบบ Interactive Scrollytelling ที่ชวนเลื่อนดูข้อมูลและภาพประกอบ
+        เพื่อคลี่ดูบริบทและที่มาของเรื่องราวรอบตัว
       </p>
     </div>
 
     <div class="col-full talks-controls">
       <div class="talks-search-row">
-        <div class="field-group">
-          <label class="t-micro" for="stories-search">Search stories</label>
-          <input
-            class="text-input"
-            type="search"
-            id="stories-search"
-            placeholder="Try: budget, commute, heat"
-            bind:value={query}
-          />
-        </div>
-        <div class="track-toggles-wrap" aria-label="Filter by pillar">
-          {#each TOPICS as topic (topic.id)}
-            {@const pressed = selectedTopics.includes(topic.id)}
+        <div class="track-toggles-wrap" role="group" aria-label="กรองตามหมวดหมู่">
+          <button
+            type="button"
+            class="chip-toggle t-small"
+            aria-pressed={selectedCategory === 'all' ? 'true' : 'false'}
+            onclick={() => (selectedCategory = 'all')}
+          >
+            ทั้งหมด
+          </button>
+          {#each STORY_CATEGORIES as cat (cat)}
+            {@const pressed = selectedCategory === cat}
             <button
               type="button"
               class="chip-toggle t-small"
               aria-pressed={pressed ? 'true' : 'false'}
-              onclick={() => toggleTopic(topic.id)}
+              onclick={() => (selectedCategory = pressed ? 'all' : cat)}
             >
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 10 10"
-                shape-rendering="crispEdges"
-                aria-hidden="true"
-              >
-                <rect x="0" y="0" width="10" height="10" fill={TOKENS.ink} />
-                <rect x="1" y="1" width="8" height="8" fill={topic.chipBg} />
-              </svg>
-              ({topic.label})
+              {cat}
             </button>
           {/each}
         </div>
+        <div class="field-group">
+          <label class="t-micro" for="stories-search">ค้นหาเรื่องเล่า</label>
+          <input
+            class="text-input"
+            type="search"
+            id="stories-search"
+            placeholder="เช่น เงินเฟ้อ, ค่าเดินทาง, ค่าเฉลี่ย"
+            bind:value={query}
+          />
+        </div>
       </div>
       <p class="t-micro" aria-live="polite">
-        {filtered.length} of {STORIES.length} stories
+        แสดง {filtered.length} จาก {STORIES.length} เรื่อง
       </p>
     </div>
 
     <div class="col-full">
       {#if filtered.length === 0}
         <div class="schedule-empty">
-          <p class="t-lead">No story matches your filter.</p>
+          <p class="t-lead">ไม่พบเรื่องเล่าที่ตรงกับคำค้นหา</p>
           <button type="button" class="btn-text t-small u-anim" onclick={clearFilters}>
-            (Clear filters)
+            (ล้างตัวกรองทั้งหมด)
           </button>
         </div>
       {:else}
         <div class="stories-grid">
           {#each filtered as story (story.slug)}
             {@const tp = topicById(story.topic)}
-            <a class="story-card" href="/stories/{story.slug}">
-              <div>
-                <div class="story-card-meta">
-                  <span class="t-micro tnum">{story.id} · {story.publishedAt}</span>
-                  <span class="track-chip track-chip-{story.topic}">{tp.label}</span>
-                </div>
-                <h2 class="t-h2 story-card-title">{story.title}</h2>
-                <p class="t-body story-card-summary">{story.summary}</p>
+            <a
+              class="story-card"
+              href="/stories/{story.slug}"
+              onmouseenter={() => !story.coverImage && playWeave(story.id)}
+              onfocus={() => !story.coverImage && playWeave(story.id)}
+            >
+              <div class="story-card-media" style="--track-band:{tp.panelBand}">
+                {#if story.coverImage}
+                  <img
+                    class="story-card-img"
+                    src={story.coverImage}
+                    alt={story.coverAlt ?? story.title}
+                    loading="lazy"
+                  />
+                {:else}
+                  <svg
+                    class="story-card-svg"
+                    viewBox="0 0 128 56"
+                    shape-rendering="crispEdges"
+                    aria-hidden="true"
+                  >
+                    {@html buildWeaveSvg(
+                      tp.weaveType,
+                      tp.panelColA,
+                      tp.panelColB,
+                      phases[story.id] ?? 0,
+                      32,
+                      14
+                    )}
+                  </svg>
+                {/if}
               </div>
-              <div class="story-card-foot">
-                <span class="t-micro">
-                  {story.readTime} · {story.steps.length} frames
-                </span>
-                <span class="t-micro u-anim">(Open story →)</span>
+              <div class="story-card-body">
+                <div>
+                  <div class="story-card-meta">
+                    <span class="track-chip track-chip-{story.topic}">{story.category}</span>
+                    <span class="t-micro tnum">{story.publishedAt}</span>
+                  </div>
+                  <h2 class="t-h2 story-card-title">{story.title}</h2>
+                  <p class="t-body story-card-summary">{story.subtitle}</p>
+                </div>
+                <div class="story-card-foot">
+                  <span class="t-micro">
+                    {story.readTime} · {story.steps.length} เฟรม
+                  </span>
+                  <span class="t-micro u-anim">(คลี่ดูเรื่องนี้ →)</span>
+                </div>
               </div>
             </a>
           {/each}

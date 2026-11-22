@@ -2355,19 +2355,50 @@ dialog.raster-dialog::backdrop {
 .story-card {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   border: var(--rule-strong);
   background: var(--paper);
   color: var(--ink);
-  padding: var(--s4);
+  padding: 0;
+  overflow: hidden;
   text-decoration: none;
-  transition: transform 0.12s steps(2), background-color 0.12s ease;
+  transition: transform 0.12s steps(2), background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .story-card:hover,
 .story-card:focus-visible {
   background: var(--sodium);
   transform: translate(-2px, -2px);
+}
+
+.story-card-media {
+  display: block;
+  width: 100%;
+  background-color: var(--track-band, var(--sodium));
+  border-bottom: var(--rule-strong);
+  flex-shrink: 0;
+}
+
+.story-card-svg,
+.story-card-img {
+  display: block;
+  width: 100%;
+}
+
+.story-card-svg {
+  height: auto;
+}
+
+.story-card-img {
+  aspect-ratio: 128 / 56;
+  object-fit: cover;
+}
+
+.story-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--s4);
 }
 
 .story-card-meta {
@@ -2634,10 +2665,33 @@ html[data-theme="dark"] .text-input {
   border-color: rgba(245, 242, 247, 0.45);
 }
 
+html[data-theme="dark"] .text-input::placeholder {
+  color: rgba(245, 242, 247, 0.55);
+}
+
+html[data-theme="dark"] .chip-toggle {
+  color: #F5F2F7;
+  border-color: rgba(245, 242, 247, 0.45);
+}
+
+html[data-theme="dark"] .chip-toggle:hover,
+html[data-theme="dark"] .chip-toggle:focus-visible {
+  color: #F3ACF0;
+  border-color: #F3ACF0;
+}
+
 html[data-theme="dark"] .chip-toggle[aria-pressed="true"] {
   background-color: #F3ACF0;
   color: #0A0A0A;
   border-color: #F3ACF0;
+}
+
+html[data-theme="dark"] .scrolly-step {
+  opacity: 0.78;
+}
+
+html[data-theme="dark"] .scrolly-step.is-active {
+  opacity: 1;
 }
 
 html[data-theme="dark"] .poster-chip-line {

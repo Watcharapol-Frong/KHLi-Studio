@@ -1,6 +1,17 @@
 import type { TopicId } from './site';
 
-export type ArticleCategory = 'Essay' | 'Explainer' | 'Report' | 'Notebook';
+export type ArticleCategory =
+  | 'บทความเชิงลึก'
+  | 'บทวิเคราะห์'
+  | 'เบื้องหลังและวิธีคิด'
+  | 'ข่าวสาร';
+
+export const ARTICLE_CATEGORIES: ArticleCategory[] = [
+  'บทความเชิงลึก',
+  'บทวิเคราะห์',
+  'เบื้องหลังและวิธีคิด',
+  'ข่าวสาร'
+];
 
 export interface ArticleSection {
   heading: string;
@@ -32,7 +43,7 @@ export const ARTICLES: Article[] = [
     title: 'ทำไมข้อมูลสาธารณะมัก “ตาย” อยู่ในไฟล์ PDF สแกน',
     subtitle: 'การเผยแพร่ไฟล์ที่อ่านซ้ำไม่ได้ ทำให้ความโปร่งใสเกิดขึ้นแค่บนหน้ากระดาษ',
     topic: 'render',
-    category: 'Essay',
+    category: 'บทวิเคราะห์',
     publishedAt: '2026-11-04',
     readTime: '6 min read',
     authorIds: ['khli-editorial'],
@@ -62,7 +73,7 @@ export const ARTICLES: Article[] = [
     title: 'ทำ Scrollytelling อย่างไรให้ยังลื่นบนมือถือสเปกกลาง',
     subtitle: 'บทเรียนจากการลดภาระเธรดหลักด้วย IntersectionObserver และ Svelte + SVG',
     topic: 'systems',
-    category: 'Notebook',
+    category: 'เบื้องหลังและวิธีคิด',
     publishedAt: '2026-10-28',
     readTime: '7 min read',
     authorIds: ['frong-watcharapol'],
@@ -86,7 +97,7 @@ export const ARTICLES: Article[] = [
     title: 'สิ่งที่ “ค่าเฉลี่ย” ไม่ได้เล่าให้เราฟัง',
     subtitle: 'เหตุใดตัวเลขสรุปตัวเดียวมักกลบช่องว่าง ข้อแลกเปลี่ยน และบริบทสำคัญของเรื่อง',
     topic: 'craft',
-    category: 'Explainer',
+    category: 'บทความเชิงลึก',
     publishedAt: '2026-10-12',
     readTime: '5 min read',
     authorIds: ['khli-editorial', 'frong-watcharapol'],
@@ -107,7 +118,7 @@ export const ARTICLES: Article[] = [
     title: 'ทำไม Hope ของ “คลี่” จึงไม่ใช่การจบเรื่องแบบโลกสวย',
     subtitle: 'บันทึกวิธีคิดเบื้องหลังเสาหลักที่สองของแบรนด์: ความเข้าใจเปิดความเป็นไปได้ใหม่',
     topic: 'interface',
-    category: 'Report',
+    category: 'เบื้องหลังและวิธีคิด',
     publishedAt: '2026-09-25',
     readTime: '4 min read',
     authorIds: ['khli-editorial'],

@@ -1,11 +1,10 @@
 <script lang="ts">
-  import { SITE_META, memberById, topicById } from '$lib/data/site';
+  import { SITE_META, memberById } from '$lib/data/site';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
 
   const article = $derived(data.article);
-  const topic = $derived(topicById(article.topic));
   const authors = $derived(article.authorIds.map((id) => memberById(id)));
 </script>
 
@@ -20,25 +19,24 @@
 <section class="sub-sec" data-surface="paper" data-pager="Article">
   <div class="grid">
     <div class="col-1-3">
-      <a class="btn-text t-micro u-anim" href="/articles">(← All articles)</a>
+      <a class="btn-text t-micro u-anim" href="/articles">(← ดู Articles ทั้งหมด)</a>
     </div>
     <div class="col-5-12">
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px;">
-        <span class="track-chip track-chip-{article.topic}">{topic.label}</span>
-        <span class="t-micro">{article.category}</span>
+        <span class="track-chip track-chip-{article.topic}">{article.category}</span>
         <span class="t-micro tnum">{article.publishedAt} · {article.readTime}</span>
       </div>
       <h1 class="t-h1" tabindex="-1">{article.title}</h1>
       <p class="t-lead" style="margin-top:20px;">{article.subtitle}</p>
       <p class="t-micro" style="margin-top:20px;">
-        By {authors.map((a) => `${a.name} (${a.role})`).join(' & ')}
+        โดย {authors.map((a) => a.name).join(' & ')}
       </p>
     </div>
   </div>
 
   <div class="grid" style="margin-top:56px;">
     <aside class="col-1-3">
-      <p class="t-micro">(Summary)</p>
+      <p class="t-micro">(สรุปใจความสำคัญ · Summary)</p>
       <p class="t-small" style="margin-top:12px;">{article.summary}</p>
     </aside>
 
@@ -64,16 +62,15 @@
   <div class="grid">
     <p class="col-1-3 t-micro">(More articles)</p>
     <div class="col-5-12">
-      <h2 class="t-h2">Keep reading</h2>
+      <h2 class="t-h2">อ่านบทความอื่นต่อ</h2>
       <div class="day-session-list" style="margin-top:24px;">
         {#each data.related as rel (rel.slug)}
-          {@const tp = topicById(rel.topic)}
           <a class="day-session-row" href="/articles/{rel.slug}" data-track={rel.topic}>
-            <div class="t-micro tnum">{rel.publishedAt} · {rel.category} · {rel.readTime}</div>
+            <div class="t-micro tnum">{rel.publishedAt} · {rel.readTime}</div>
             <div class="t-lead day-session-title">{rel.title}</div>
             <div class="t-micro day-session-meta">
               <span>{rel.subtitle}</span>
-              <span class="track-chip track-chip-{rel.topic}">{tp.label}</span>
+              <span class="track-chip track-chip-{rel.topic}">{rel.category}</span>
             </div>
           </a>
         {/each}

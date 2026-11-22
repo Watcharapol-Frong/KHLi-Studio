@@ -92,7 +92,7 @@
           aria-pressed={idx === activeIndex ? 'true' : 'false'}
           onclick={() => (activeIndex = idx)}
         >
-          {idx === activeIndex ? '(Active frame)' : '(Show this frame)'}
+          {idx === activeIndex ? '(เฟรมที่กำลังแสดง)' : '(ดูเฟรมนี้)'}
         </button>
       </article>
     {/each}
@@ -103,7 +103,7 @@
       <div class="scrolly-card-head">
         <span class="t-micro">({activeStep.kicker})</span>
         <span class="t-micro tnum">
-          Step {activeIndex + 1} / {steps.length}
+          เฟรม {activeIndex + 1} / {steps.length}
         </span>
       </div>
       <h3 class="t-lead scrolly-chart-title">{activeStep.chartTitle}</h3>
@@ -132,7 +132,7 @@
             text-anchor="middle"
             font-size="11"
             fill={textFill}
-            font-family="Inter Tight, sans-serif"
+            font-family="'Inter Tight', 'Anuphan', sans-serif"
           >
             {t}
           </text>
@@ -150,7 +150,7 @@
               font-size="12"
               font-weight={d.highlight ? '700' : '500'}
               fill={textFill}
-              font-family="Inter Tight, sans-serif"
+              font-family="'Inter Tight', 'Anuphan', sans-serif"
             >
               {d.label}
             </text>
@@ -170,7 +170,7 @@
               font-size="12"
               font-weight="600"
               fill={textFill}
-              font-family="Inter Tight, sans-serif"
+              font-family="'Inter Tight', 'Anuphan', sans-serif"
             >
               {d.value}
             </text>

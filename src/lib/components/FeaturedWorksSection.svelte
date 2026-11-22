@@ -9,6 +9,7 @@
   interface FeaturedWorkItem {
     id: string;
     kind: 'Story' | 'Article';
+    category: string;
     href: string;
     title: string;
     subtitle: string;
@@ -22,17 +23,19 @@
     ...STORIES.filter((s) => s.featured).map((s) => ({
       id: s.id,
       kind: 'Story' as const,
+      category: s.category,
       href: `/stories/${s.slug}`,
       title: s.title,
       subtitle: s.subtitle,
       topic: s.topic,
-      meta: `${s.readTime} · ${s.steps.length} frames`,
+      meta: `${s.readTime} · ${s.steps.length} เฟรม`,
       coverImage: s.coverImage,
       coverAlt: s.coverAlt
     })),
     ...ARTICLES.filter((a) => a.featured).map((a) => ({
       id: a.id,
       kind: 'Article' as const,
+      category: a.category,
       href: `/articles/${a.slug}`,
       title: a.title,
       subtitle: a.subtitle,
@@ -126,7 +129,7 @@
           <div class="track-card-body">
             <div>
               <p class="t-micro" style="margin-bottom:8px;opacity:0.8;">
-                ({item.id.toUpperCase()} · {item.kind} · {topic.label})
+                ({item.kind} · {item.category})
               </p>
               <p class="track-card-title">{item.title}</p>
               <p class="t-small track-card-desc">{item.subtitle}</p>

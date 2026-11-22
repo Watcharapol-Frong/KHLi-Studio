@@ -17,12 +17,24 @@ export interface StoryStep {
   data: StoryBarDatum[];
 }
 
+export type StoryCategory =
+  | 'ปากท้องและเศรษฐกิจ'
+  | 'เมืองและการเดินทาง'
+  | 'การอ่านข้อมูล';
+
+export const STORY_CATEGORIES: StoryCategory[] = [
+  'ปากท้องและเศรษฐกิจ',
+  'เมืองและการเดินทาง',
+  'การอ่านข้อมูล'
+];
+
 export interface DataStory {
   slug: string;
   id: string;
   title: string;
   subtitle: string;
   topic: TopicId;
+  category: StoryCategory;
   year: number;
   publishedAt: string;
   readTime: string;
@@ -43,6 +55,7 @@ export const STORIES: DataStory[] = [
     title: 'ทำไมเงินเฟ้อลดลง แต่ของบางอย่างยังแพงขึ้น?',
     subtitle: 'คลี่ตัวเลขเงินเฟ้อระดับประเทศเทียบกับตะกร้าค่าครองชีพจริงในชีวิตประจำวัน',
     topic: 'craft',
+    category: 'ปากท้องและเศรษฐกิจ',
     year: 2026,
     publishedAt: '2026-11-09',
     readTime: '6 min scroll',
@@ -91,6 +104,7 @@ export const STORIES: DataStory[] = [
     title: 'ข้อมูลเดียวกัน ทำไมถึงเล่าได้คนละเรื่อง?',
     subtitle: 'ทดลองขยับ Timeframe, ค่าเฉลี่ย และแกนกราฟ เพื่อดูว่าตัวเลือกเล็กๆ เปลี่ยนข้อสรุปได้อย่างไร',
     topic: 'systems',
+    category: 'การอ่านข้อมูล',
     year: 2026,
     publishedAt: '2026-11-16',
     readTime: '5 min scroll',
@@ -138,6 +152,7 @@ export const STORIES: DataStory[] = [
     title: 'ภาษีแฝงของการเดินทาง: ค่าต่อรถที่มองไม่เห็นในค่าโดยสาร',
     subtitle: 'สำรวจสัดส่วนค่าเดินทางต่อค่าแรงขั้นต่ำ เมื่อการเชื่อมต่อระบบรางและรถเมล์ยังคิดค่าแรกเข้าแยกกัน',
     topic: 'render',
+    category: 'เมืองและการเดินทาง',
     year: 2026,
     publishedAt: '2026-10-20',
     readTime: '5 min scroll',
