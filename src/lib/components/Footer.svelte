@@ -27,9 +27,6 @@
       {#each NAV_ITEMS as item (item.href)}
         <a class="btn-text t-micro u-anim" href={item.href}>({item.label})</a>
       {/each}
-      <a class="btn-text t-micro u-anim" href="mailto:{SITE_META.location.email}">
-        ({SITE_META.location.email})
-      </a>
     </nav>
     <p class="footer-ver t-micro">คลี่ · © 2026 khli.studio</p>
   </div>

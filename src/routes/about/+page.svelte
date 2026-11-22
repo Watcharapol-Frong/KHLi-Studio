@@ -123,7 +123,7 @@
             </div>
             <div class="speaker-card-figcap">
               <h3 class="t-lead speaker-card-name">{member.name}</h3>
-              <p class="t-micro speaker-card-role">{member.role} · {member.city}</p>
+              <p class="t-micro speaker-card-role">{member.role}</p>
               <p class="t-small" style="margin-top:8px;">{member.bio}</p>
             </div>
           </div>
@@ -135,58 +135,18 @@
 
 <section class="sec" id="work-with-us" data-surface="sodium" data-pager="Work with us">
   <div class="grid">
-    <p class="col-1-3 t-micro">(How to work with us)</p>
+    <p class="col-1-3 t-micro">(Work with us · Say hi)</p>
     <div class="col-5-12">
       <h2 class="t-h2 reveal-text">{ABOUT_CONTENT.workWithUs.heading}</h2>
-    </div>
-  </div>
-
-  <div class="grid home-dual-cols">
-    <div class="home-dual-col about-collab-col">
-      <div>
-        <p class="t-micro">{ABOUT_CONTENT.workWithUs.project.eyebrow}</p>
-        <h3 class="t-lead" style="margin-top:8px;">{ABOUT_CONTENT.workWithUs.project.title}</h3>
-        <p class="t-body" style="margin-top:16px;">
-          {ABOUT_CONTENT.workWithUs.project.description}
-        </p>
-      </div>
-      <div class="about-collab-cta">
-        <a
-          class="btn-primary t-micro"
-          href={ABOUT_CONTENT.workWithUs.project.href}
-          target={ABOUT_CONTENT.workWithUs.project.external ? '_blank' : undefined}
-          rel={ABOUT_CONTENT.workWithUs.project.external ? 'noopener noreferrer' : undefined}
-        >
-          <span>{ABOUT_CONTENT.workWithUs.project.ctaLabel}</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="home-dual-col about-collab-col">
-      <div>
-        <p class="t-micro">{ABOUT_CONTENT.workWithUs.workshop.eyebrow}</p>
-        <h3 class="t-lead" style="margin-top:8px;">{ABOUT_CONTENT.workWithUs.workshop.title}</h3>
-        <p class="t-body" style="margin-top:16px;">
-          {ABOUT_CONTENT.workWithUs.workshop.description}
-          <a
-            class="btn-text u-always"
-            href="mailto:{ABOUT_CONTENT.workWithUs.workshop.email}?subject=Workshop%20Inquiry%20%E2%80%94%20KHLi%20Studio"
-          >
-            {ABOUT_CONTENT.workWithUs.workshop.email}
-          </a>
-        </p>
-        <p class="t-small" style="margin-top:16px;font-weight:600;">
-          {ABOUT_CONTENT.workWithUs.workshop.checklistLead}
-        </p>
-        <ul class="access-list t-small">
-          {#each ABOUT_CONTENT.workWithUs.workshop.requirements as req (req)}
-            <li>{req}</li>
-          {/each}
-        </ul>
-      </div>
-      <p class="t-small about-collab-cta" style="opacity:0.85;">
-        {ABOUT_CONTENT.workWithUs.workshop.closingNote}
+      <p class="t-body" style="margin-top:20px;">
+        {ABOUT_CONTENT.workWithUs.description}
       </p>
+      <div style="margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
+        <a class="btn-primary t-micro" href={ABOUT_CONTENT.workWithUs.href}>
+          <span>{ABOUT_CONTENT.workWithUs.ctaLabel}</span>
+        </a>
+        <span class="t-micro" style="opacity:0.8;">{ABOUT_CONTENT.workWithUs.note}</span>
+      </div>
     </div>
   </div>
 

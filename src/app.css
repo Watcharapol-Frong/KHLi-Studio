@@ -2739,15 +2739,6 @@ html[data-theme="dark"] .vn-poster-btn {
   border-top: var(--rule-strong);
 }
 
-.about-collab-col {
-  justify-content: space-between;
-  gap: var(--s4);
-}
-
-.about-collab-cta {
-  margin-top: var(--s4);
-}
-
 .about-faq-divider {
   margin-top: var(--s8);
   padding-top: var(--s7);
