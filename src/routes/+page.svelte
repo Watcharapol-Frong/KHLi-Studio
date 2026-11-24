@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { HERO_COPY, SITE_META, topicById } from '$lib/data/site';
+  import { HERO_COPY, SITE_META } from '$lib/data/site';
   import { STORIES } from '$lib/data/stories';
   import { ARTICLES } from '$lib/data/articles';
   import { svgBitmapText } from '$lib/utils/bitmap';
+  import Seo from '$lib/components/Seo.svelte';
   import HeroCanvas from '$lib/components/HeroCanvas.svelte';
   import FeaturedWorksSection from '$lib/components/FeaturedWorksSection.svelte';
   import VisualNotesSection from '$lib/components/VisualNotesSection.svelte';
@@ -44,13 +45,7 @@
   });
 </script>
 
-<svelte:head>
-  <title>{SITE_META.homeTitle}</title>
-  <meta name="description" content={HERO_COPY.aboutLead} />
-  <meta property="og:title" content={SITE_META.homeTitle} />
-  <meta property="og:description" content={HERO_COPY.aboutLead} />
-  <meta property="og:type" content="website" />
-</svelte:head>
+<Seo title={SITE_META.homeTitle} description={HERO_COPY.aboutLead} />
 
 <section class="hero-sec" id="hero" data-surface="sodium" data-pager="Hero">
   <h1 class="visually-hidden">{HERO_COPY.h1}</h1>
@@ -105,54 +100,52 @@
   <div class="grid home-dual-cols">
     <div class="home-dual-col">
       {@html svgBitmapText('Stories', 5, 'currentColor', {
-        className: 'day-num-svg',
+        className: 'section-bitmap',
         ariaHidden: true,
         bold: true
       })}
       <h3 class="t-lead">Scrollytelling</h3>
-      <p class="t-micro day-doors">เรื่องเล่าชวนสำรวจความเชื่อมโยง</p>
-      <div class="day-session-list">
+      <p class="t-micro section-kicker">เรื่องเล่าชวนสำรวจความเชื่อมโยง</p>
+      <div class="index-list">
         {#each STORIES as story (story.slug)}
-          {@const tp = topicById(story.topic)}
-          <a class="day-session-row" href="/stories/{story.slug}" data-track={story.topic}>
+          <a class="index-row" href="/stories/{story.slug}" data-track={story.topic}>
             <div class="t-micro tnum">{story.publishedAt} · {story.readTime}</div>
-            <div class="t-small day-session-title">{story.title}</div>
-            <div class="t-micro day-session-meta">
+            <div class="t-small index-title">{story.title}</div>
+            <div class="t-micro index-meta">
               <span>{story.steps.length} interactive frames</span>
               <span class="track-chip track-chip-{story.topic}">{story.category}</span>
             </div>
           </a>
         {/each}
       </div>
-      <div class="day-col-footer">
+      <div class="section-more">
         <a class="btn-text t-micro u-anim" href="/stories">(ดู Stories ทั้งหมด)</a>
       </div>
     </div>
 
     <div class="home-dual-col">
       {@html svgBitmapText('Articles', 5, 'currentColor', {
-        className: 'day-num-svg',
+        className: 'section-bitmap',
         ariaHidden: true,
         bold: true
       })}
       <h3 class="t-lead">Editorial</h3>
-      <p class="t-micro day-doors">สำหรับบทความเชิงลึก บทวิเคราะห์ และข่าวสาร</p>
-      <div class="day-session-list">
+      <p class="t-micro section-kicker">สำหรับบทความเชิงลึก บทวิเคราะห์ และข่าวสาร</p>
+      <div class="index-list">
         {#each ARTICLES as article (article.slug)}
-          {@const tp = topicById(article.topic)}
-          <a class="day-session-row" href="/articles/{article.slug}" data-track={article.topic}>
+          <a class="index-row" href="/articles/{article.slug}" data-track={article.topic}>
             <div class="t-micro tnum">
               {article.publishedAt} · {article.readTime}
             </div>
-            <div class="t-small day-session-title">{article.title}</div>
-            <div class="t-micro day-session-meta">
+            <div class="t-small index-title">{article.title}</div>
+            <div class="t-micro index-meta">
               <span>{article.subtitle.slice(0, 62)}…</span>
               <span class="track-chip track-chip-{article.topic}">{article.category}</span>
             </div>
           </a>
         {/each}
       </div>
-      <div class="day-col-footer">
+      <div class="section-more">
         <a class="btn-text t-micro u-anim" href="/articles">(ดู Articles ทั้งหมด)</a>
       </div>
     </div>

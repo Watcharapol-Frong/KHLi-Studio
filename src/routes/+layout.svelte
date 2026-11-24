@@ -7,6 +7,7 @@
   import WipeCanvas from '$lib/components/WipeCanvas.svelte';
   import TrailCanvas from '$lib/components/TrailCanvas.svelte';
   import { motionStore } from '$lib/stores/motion.svelte';
+  import { trackPageView } from '$lib/analytics';
 
   let { children } = $props();
   let mainEl: HTMLElement | undefined = $state();
@@ -138,7 +139,9 @@
     }
   });
 
-  afterNavigate(() => {
+  afterNavigate((nav) => {
+    const url = nav.to?.url;
+    if (url) queueMicrotask(() => trackPageView(url));
     window.requestAnimationFrame(() => {
       setupPageObservers();
     });

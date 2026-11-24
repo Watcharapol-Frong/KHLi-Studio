@@ -57,13 +57,13 @@
   </div>
 
   <div class="grid">
-    <div class="col-full poster-wall-wrap vn-poster-wall">
-      <div class="poster-stack vn-poster-stack-left">
+    <div class="col-full note-wall vn-poster-wall">
+      <div class="note-stack vn-poster-stack-left">
         {#each leftNotes as note (note.id)}
           {@render posterItem(note)}
         {/each}
       </div>
-      <div class="poster-stack vn-poster-stack-right">
+      <div class="note-stack vn-poster-stack-right">
         {#each rightNotes as note (note.id)}
           {@render posterItem(note)}
         {/each}
@@ -72,7 +72,7 @@
   </div>
 
   <dialog
-    class="raster-dialog visual-note-lightbox"
+    class="studio-dialog visual-note-lightbox"
     bind:this={dialogEl}
     aria-label={activeNote ? activeNote.title : 'Infographic preview'}
     onclick={(e) => {
