@@ -1,5 +1,6 @@
 <script lang="ts">
   import { SITE_META, memberById } from '$lib/data/site';
+  import Seo from '$lib/components/Seo.svelte';
   import { ARTICLES, ARTICLE_CATEGORIES, type ArticleCategory } from '$lib/data/articles';
   import { normText } from '$lib/utils/rng';
 
@@ -43,13 +44,10 @@
   });
 </script>
 
-<svelte:head>
-  <title>Articles{SITE_META.siteTitleSuffix}</title>
-  <meta
-    name="description"
-    content="บทความเชิงลึก บทวิเคราะห์ เบื้องหลังวิธีคิด และข่าวสารด้านข้อมูลจาก KHLi Studio"
-  />
-</svelte:head>
+<Seo
+  title="Articles{SITE_META.siteTitleSuffix}"
+  description="บทความเชิงลึก บทวิเคราะห์ เบื้องหลังวิธีคิด และข่าวสารด้านข้อมูลจาก KHLi Studio"
+/>
 
 <section class="sub-sec" data-surface="paper" data-pager="Articles">
   <div class="grid">
@@ -62,8 +60,8 @@
       </p>
     </div>
 
-    <div class="col-full talks-controls">
-      <div class="talks-search-row">
+    <div class="col-full catalog-controls">
+      <div class="catalog-search-row">
         <div class="field-group">
           <label class="t-micro" for="articles-search">ค้นหาบทความ</label>
           <input
@@ -103,14 +101,14 @@
 
     <div class="col-full">
       {#if filtered.length === 0}
-        <div class="schedule-empty">
+        <div class="catalog-empty">
           <p class="t-lead">ไม่พบบทความที่ตรงกับคำค้นหา</p>
           <button type="button" class="btn-text t-small u-anim" onclick={clearFilters}>
             (ล้างตัวกรองทั้งหมด)
           </button>
         </div>
       {:else}
-        <table class="data-table responsive-table talks-table">
+        <table class="data-table responsive-table articles-table">
           <caption class="t-micro">รายการบทความที่เผยแพร่</caption>
           <thead>
             <tr>
@@ -130,7 +128,7 @@
                   ชื่อบทความ
                 </button>
               </th>
-              <th class="t-micro col-speakers">ผู้เขียน</th>
+              <th class="t-micro col-authors">ผู้เขียน</th>
               <th class="t-micro">หมวดหมู่</th>
               <th
                 class="t-micro"
@@ -146,12 +144,12 @@
           <tbody>
             {#each filtered as article (article.slug)}
               {@const authorNames = article.authorIds.map((id) => memberById(id).name).join(', ')}
-              <tr class="talk-row" data-track={article.topic}>
+              <tr class="article-row" data-track={article.topic}>
                 <td data-label="№" class="t-small tnum">{article.id}</td>
                 <td data-label="ชื่อบทความ" class="t-small fw-600">
                   <a class="u-anim" href="/articles/{article.slug}">{article.title}</a>
                 </td>
-                <td data-label="ผู้เขียน" class="t-small col-speakers">{authorNames}</td>
+                <td data-label="ผู้เขียน" class="t-small col-authors">{authorNames}</td>
                 <td data-label="หมวดหมู่" class="t-small">
                   <span class="track-chip track-chip-{article.topic}">{article.category}</span>
                 </td>

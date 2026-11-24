@@ -1,5 +1,6 @@
 <script lang="ts">
   import { SITE_META, memberById } from '$lib/data/site';
+  import Seo from '$lib/components/Seo.svelte';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -8,13 +9,11 @@
   const authors = $derived(article.authorIds.map((id) => memberById(id)));
 </script>
 
-<svelte:head>
-  <title>{article.title}{SITE_META.siteTitleSuffix}</title>
-  <meta name="description" content={article.subtitle} />
-  <meta property="og:title" content="{article.title}{SITE_META.siteTitleSuffix}" />
-  <meta property="og:description" content={article.subtitle} />
-  <meta property="og:type" content="article" />
-</svelte:head>
+<Seo
+  title="{article.title}{SITE_META.siteTitleSuffix}"
+  description={article.subtitle}
+  type="article"
+/>
 
 <section class="sub-sec" data-surface="paper" data-pager="Article">
   <div class="grid">
@@ -63,12 +62,12 @@
     <p class="col-1-3 t-micro">(More articles)</p>
     <div class="col-5-12">
       <h2 class="t-h2">อ่านบทความอื่นต่อ</h2>
-      <div class="day-session-list" style="margin-top:24px;">
+      <div class="index-list" style="margin-top:24px;">
         {#each data.related as rel (rel.slug)}
-          <a class="day-session-row" href="/articles/{rel.slug}" data-track={rel.topic}>
+          <a class="index-row" href="/articles/{rel.slug}" data-track={rel.topic}>
             <div class="t-micro tnum">{rel.publishedAt} · {rel.readTime}</div>
-            <div class="t-lead day-session-title">{rel.title}</div>
-            <div class="t-micro day-session-meta">
+            <div class="t-lead index-title">{rel.title}</div>
+            <div class="t-micro index-meta">
               <span>{rel.subtitle}</span>
               <span class="track-chip track-chip-{rel.topic}">{rel.category}</span>
             </div>

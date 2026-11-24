@@ -2,6 +2,7 @@
   import { SITE_META, memberById, topicById } from '$lib/data/site';
   import { buildWeaveSvg } from '$lib/utils/weaves';
   import ScrollyStage from '$lib/components/ScrollyStage.svelte';
+  import Seo from '$lib/components/Seo.svelte';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -11,13 +12,11 @@
   const authors = $derived(story.authorIds.map((id) => memberById(id)));
 </script>
 
-<svelte:head>
-  <title>{story.title}{SITE_META.siteTitleSuffix}</title>
-  <meta name="description" content={story.subtitle} />
-  <meta property="og:title" content="{story.title}{SITE_META.siteTitleSuffix}" />
-  <meta property="og:description" content={story.subtitle} />
-  <meta property="og:type" content="article" />
-</svelte:head>
+<Seo
+  title="{story.title}{SITE_META.siteTitleSuffix}"
+  description={story.subtitle}
+  type="article"
+/>
 
 <section class="sub-sec" data-surface="sodium" data-pager="Story">
   <div class="grid">

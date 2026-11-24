@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { ABOUT_CONTENT, FAQ, HERO_COPY, SITE_META, TEAM } from '$lib/data/site';
   import { svgPixelIcon } from '$lib/utils/bitmap';
+  import Seo from '$lib/components/Seo.svelte';
   import FourPillarsSection from '$lib/components/FourPillarsSection.svelte';
   import PortraitCanvas from '$lib/components/PortraitCanvas.svelte';
 
@@ -25,10 +26,7 @@
   });
 </script>
 
-<svelte:head>
-  <title>About{SITE_META.siteTitleSuffix}</title>
-  <meta name="description" content={HERO_COPY.aboutLead} />
-</svelte:head>
+<Seo title="About{SITE_META.siteTitleSuffix}" description={HERO_COPY.aboutLead} />
 
 <section class="sub-sec" data-surface="sodium" data-pager="Who are we">
   <div class="grid">
@@ -39,7 +37,7 @@
     </div>
   </div>
 
-  <div class="grid venue-info-cols">
+  <div class="grid about-split">
     <div class="col-1-5">
       <p class="t-micro">(Data + Design + Story)</p>
       <p class="t-body" style="margin-top:16px;">{ABOUT_CONTENT.whoWeAre.paragraphs[0]}</p>
@@ -68,7 +66,7 @@
     </div>
   </div>
 
-  <div class="grid venue-info-cols about-constitution-block">
+  <div class="grid about-split about-constitution-block">
     <div class="col-1-5">
       <p class="t-micro">(Editorial Constitution)</p>
       <h3 class="t-lead" style="margin-top:12px;">{ABOUT_CONTENT.howWeWork.constitutionHeading}</h3>
@@ -95,12 +93,12 @@
         ทีมทำงานที่ร่วมกันค้นคว้าข้อมูล ออกแบบภาพ และพัฒนาเรื่องเล่าของคลี่
       </p>
     </div>
-    <div class="col-full speakers-preview-grid">
+    <div class="col-full team-grid">
       {#each visibleTeam as member (member.id)}
         {@const photoSrc = readyPhotos[member.id]}
         {@const hasPhoto = Boolean(photoSrc)}
-        <figure class="speaker-card">
-          <div class="speaker-card-link">
+        <figure class="team-card">
+          <div class="team-card-link">
             <div
               class="team-portrait-wrap"
               class:has-photo={hasPhoto}
@@ -121,9 +119,9 @@
                 ></button>
               {/if}
             </div>
-            <div class="speaker-card-figcap">
-              <h3 class="t-lead speaker-card-name">{member.name}</h3>
-              <p class="t-micro speaker-card-role">{member.role}</p>
+            <div class="team-card-caption">
+              <h3 class="t-lead team-card-name">{member.name}</h3>
+              <p class="t-micro team-card-role">{member.role}</p>
               <p class="t-small" style="margin-top:8px;">{member.bio}</p>
             </div>
           </div>

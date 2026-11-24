@@ -5,6 +5,7 @@
   import { buildWeaveSvg } from '$lib/utils/weaves';
   import { normText } from '$lib/utils/rng';
   import { motionStore } from '$lib/stores/motion.svelte';
+  import Seo from '$lib/components/Seo.svelte';
 
   let query = $state('');
   let selectedCategory = $state<StoryCategory | 'all'>('all');
@@ -57,13 +58,10 @@
   });
 </script>
 
-<svelte:head>
-  <title>Stories{SITE_META.siteTitleSuffix}</title>
-  <meta
-    name="description"
-    content="สำรวจเรื่องใกล้ตัวผ่านข้อมูลและภาพเล่าเรื่องแบบ Interactive Scrollytelling จาก KHLi Studio"
-  />
-</svelte:head>
+<Seo
+  title="Stories{SITE_META.siteTitleSuffix}"
+  description="สำรวจเรื่องใกล้ตัวผ่านข้อมูลและภาพเล่าเรื่องแบบ Interactive Scrollytelling จาก KHLi Studio"
+/>
 
 <section class="sub-sec" data-surface="paper" data-pager="Stories">
   <div class="grid">
@@ -76,8 +74,8 @@
       </p>
     </div>
 
-    <div class="col-full talks-controls">
-      <div class="talks-search-row">
+    <div class="col-full catalog-controls">
+      <div class="catalog-search-row">
         <div class="track-toggles-wrap" role="group" aria-label="กรองตามหมวดหมู่">
           <button
             type="button"
@@ -117,7 +115,7 @@
 
     <div class="col-full">
       {#if filtered.length === 0}
-        <div class="schedule-empty">
+        <div class="catalog-empty">
           <p class="t-lead">ไม่พบเรื่องเล่าที่ตรงกับคำค้นหา</p>
           <button type="button" class="btn-text t-small u-anim" onclick={clearFilters}>
             (ล้างตัวกรองทั้งหมด)
