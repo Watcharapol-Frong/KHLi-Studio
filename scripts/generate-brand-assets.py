@@ -15,10 +15,10 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "public"
 
-SODIUM = (0xF3, 0xAC, 0xF0, 255)
+SODIUM = (0x8A, 0xB4, 0xFF, 255)
 INK = (0x0A, 0x0A, 0x0A, 255)
 PAPER = (0xFF, 0xFF, 0xFF, 255)
-BLUE = (0x23, 0x70, 0xE8, 255)
+BLUE = (0x1A, 0x4E, 0xC4, 255)
 PINK = (0xD8, 0x73, 0xB3, 255)
 GREEN = (0x2B, 0xA6, 0x76, 255)
 LAVENDER = (0xA9, 0x8B, 0xF7, 255)
@@ -154,6 +154,10 @@ def scale_nearest(img: Image.Image, factor: int) -> Image.Image:
     return img.resize((img.width * factor, img.height * factor), Image.Resampling.NEAREST)
 
 
+def hex_rgb(color: tuple[int, int, int, int]) -> str:
+    return f"#{color[0]:02X}{color[1]:02X}{color[2]:02X}"
+
+
 def svg_favicon(master: Image.Image) -> str:
     px = master.load()
     rects: list[str] = []
@@ -175,13 +179,13 @@ def svg_favicon(master: Image.Image) -> str:
                 if key not in seen:
                     seen.add(key)
                     rects.append(
-                        f'<rect x="{x}" y="{y}" width="{end - x}" height="1" fill="#{color[0]:02X}{color[1]:02X}{color[2]:02X}"/>'
+                        f'<rect x="{x}" y="{y}" width="{end - x}" height="1" fill="{hex_rgb(color)}"/>'
                     )
             x = end
     body = "\n  ".join(rects)
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">\n'
-        '  <rect width="32" height="32" fill="#F3ACF0"/>\n'
+        f'  <rect width="32" height="32" fill="{hex_rgb(SODIUM)}"/>\n'
         f"  {body}\n"
         "</svg>\n"
     )

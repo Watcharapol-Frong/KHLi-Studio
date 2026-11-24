@@ -15,9 +15,9 @@
   let stepEls: (HTMLElement | null)[] = [];
 
   const isDark = $derived(motionStore.theme === 'dark');
-  const textFill = $derived(isDark ? '#F5F2F7' : TOKENS.ink);
-  const baseBarFill = $derived(isDark ? '#F5F2F7' : TOKENS.ink);
-  const gridStroke = $derived(isDark ? 'rgba(245,242,247,0.18)' : 'rgba(10,10,10,0.16)');
+  const textFill = $derived(isDark ? TOKENS.tint : TOKENS.ink);
+  const baseBarFill = $derived(isDark ? TOKENS.tint : TOKENS.ink);
+  const gridStroke = $derived(isDark ? 'rgba(230, 238, 255, 0.18)' : 'rgba(10, 10, 10, 0.16)');
 
   const activeStep = $derived(steps[activeIndex] ?? steps[0]);
 

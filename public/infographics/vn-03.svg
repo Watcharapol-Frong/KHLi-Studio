@@ -3,7 +3,7 @@
   <rect x="28" y="28" width="744" height="944" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="4"/>
   <rect x="28" y="28" width="744" height="84" fill="#0A0A0A"/>
   <text x="56" y="80" font-family="sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">VN-03 · POSTER INFOGRAPHIC</text>
-  <rect x="64" y="156" width="672" height="680" fill="#F8F6F9" stroke="#0A0A0A" stroke-width="2" stroke-dasharray="10 10"/>
+  <rect x="64" y="156" width="672" height="680" fill="#E6EEFF" stroke="#0A0A0A" stroke-width="2" stroke-dasharray="10 10"/>
   <text x="400" y="476" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="700" fill="#0A0A0A">Infographic Image Slot 03</text>
   <text x="400" y="522" text-anchor="middle" font-family="monospace" font-size="20" fill="#555555">public/infographics/vn-03.svg</text>
   <text x="400" y="556" text-anchor="middle" font-family="monospace" font-size="18" fill="#777777">(รองรับทุกสัดส่วนภาพ เช่น 4:5, 3:4, 1:1)</text>

@@ -1,8 +1,9 @@
 :root {
-  --sodium: #F3ACF0;
+  --sodium: #8AB4FF;
   --ink: #0A0A0A;
   --paper: #FFFFFF;
-  --blue: #2370E8;
+  --tint: #E6EEFF;
+  --blue: #1A4EC4;
   --pink: #D873B3;
   --green: #2BA676;
   --lavender: #A98BF7;
@@ -1947,90 +1948,90 @@ dialog.studio-dialog::backdrop {
 /* === Dark Mode Theme (html[data-theme="dark"]) === */
 html[data-theme="dark"] {
   background-color: #121015;
-  color: #F5F2F7;
+  color: var(--tint);
   color-scheme: dark;
 }
 
 html[data-theme="dark"] [data-surface="sodium"] {
   --bg: #121015;
-  --fg: #F3ACF0;
-  --focus: #F3ACF0;
-  --rule-color: #F3ACF0;
-  --rule: 1px solid rgba(243, 172, 240, 0.32);
-  --rule-strong: 2px solid #F3ACF0;
+  --fg: var(--sodium);
+  --focus: var(--sodium);
+  --rule-color: var(--sodium);
+  --rule: 1px solid rgba(138, 180, 255, 0.32);
+  --rule-strong: 2px solid var(--sodium);
   background-color: #121015;
-  color: #F3ACF0;
+  color: var(--sodium);
 }
 
 html[data-theme="dark"] [data-surface="paper"] {
   --bg: #1A181F;
-  --fg: #F5F2F7;
-  --focus: #F3ACF0;
-  --rule-color: rgba(245, 242, 247, 0.28);
-  --rule: 1px solid rgba(245, 242, 247, 0.24);
-  --rule-strong: 2px solid #F5F2F7;
+  --fg: var(--tint);
+  --focus: var(--sodium);
+  --rule-color: rgba(230, 238, 255, 0.28);
+  --rule: 1px solid rgba(230, 238, 255, 0.24);
+  --rule-strong: 2px solid var(--tint);
   background-color: #1A181F;
-  color: #F5F2F7;
+  color: var(--tint);
 }
 
 html[data-theme="dark"] [data-surface="ink"] {
   --bg: #070609;
-  --fg: #F3ACF0;
-  --focus: #F3ACF0;
-  --rule-color: rgba(243, 172, 240, 0.35);
-  --rule: 1px solid rgba(243, 172, 240, 0.28);
-  --rule-strong: 2px solid #F3ACF0;
+  --fg: var(--sodium);
+  --focus: var(--sodium);
+  --rule-color: rgba(138, 180, 255, 0.35);
+  --rule: 1px solid rgba(138, 180, 255, 0.28);
+  --rule-strong: 2px solid var(--sodium);
   background-color: #070609;
-  color: #F3ACF0;
+  color: var(--sodium);
 }
 
 html[data-theme="dark"] .story-card,
 html[data-theme="dark"] .scrolly-step,
 html[data-theme="dark"] .scrolly-card {
   background-color: #1F1C26;
-  color: #F5F2F7;
-  border-color: rgba(245, 242, 247, 0.35);
+  color: var(--tint);
+  border-color: rgba(230, 238, 255, 0.35);
 }
 
 html[data-theme="dark"] .story-card:hover,
 html[data-theme="dark"] .story-card:focus-visible,
 html[data-theme="dark"] .scrolly-step.is-active {
   background-color: #2A2133;
-  color: #F5F2F7;
-  border-color: #F3ACF0;
+  color: var(--tint);
+  border-color: var(--sodium);
 }
 
 html[data-theme="dark"] .article-callout {
   background-color: #2A2133;
-  color: #F3ACF0;
-  border-left-color: #F3ACF0;
+  color: var(--sodium);
+  border-left-color: var(--sodium);
 }
 
 html[data-theme="dark"] .text-input {
   background-color: #121015;
-  color: #F5F2F7;
-  border-color: rgba(245, 242, 247, 0.45);
+  color: var(--tint);
+  border-color: rgba(230, 238, 255, 0.45);
 }
 
 html[data-theme="dark"] .text-input::placeholder {
-  color: rgba(245, 242, 247, 0.55);
+  color: rgba(230, 238, 255, 0.55);
 }
 
 html[data-theme="dark"] .chip-toggle {
-  color: #F5F2F7;
-  border-color: rgba(245, 242, 247, 0.45);
+  color: var(--tint);
+  border-color: rgba(230, 238, 255, 0.45);
 }
 
 html[data-theme="dark"] .chip-toggle:hover,
 html[data-theme="dark"] .chip-toggle:focus-visible {
-  color: #F3ACF0;
-  border-color: #F3ACF0;
+  color: var(--sodium);
+  border-color: var(--sodium);
 }
 
 html[data-theme="dark"] .chip-toggle[aria-pressed="true"] {
-  background-color: #F3ACF0;
-  color: #0A0A0A;
-  border-color: #F3ACF0;
+  background-color: var(--sodium);
+  color: var(--ink);
+  border-color: var(--sodium);
 }
 
 html[data-theme="dark"] .scrolly-step {
