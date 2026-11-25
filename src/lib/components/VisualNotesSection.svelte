@@ -103,7 +103,7 @@
     {/if}
     <figcaption class="vn-poster-meta">
       <p class="t-lead">{note.title}</p>
-      <a class="btn-text t-micro u-anim" href={note.href}>{note.linkLabel}</a>
+      <a class="btn-text t-micro u-anim" href="/articles/{note.article}">(คลี่ต่อ →)</a>
     </figcaption>
   </figure>
 {/snippet}
@@ -161,9 +161,7 @@
       <img class="visual-note-lightbox-img" src={activeNote.image} alt={activeNote.alt} />
       <div class="visual-note-lightbox-foot">
         <p class="visual-note-lightbox-credit">คลี่ · KHLi Visual Note</p>
-        {#if activeNote.articleUrl}
-          <a class="visual-note-lightbox-more" href={activeNote.articleUrl}>อ่านบทความต่อ →</a>
-        {/if}
+        <a class="visual-note-lightbox-more" href="/articles/{activeNote.article}">อ่านบทความต่อ →</a>
       </div>
     {/if}
   </dialog>

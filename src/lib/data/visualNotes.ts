@@ -1,8 +1,11 @@
+import { ARTICLES, articleBySlug, type Article } from './articles';
+
 export type VisualNoteCategory = 'ทดสอบ';
 
 /** Allowed category labels for visual notes. Separate from the site-wide topic taxonomy. */
 export const VISUAL_NOTE_CATEGORIES: VisualNoteCategory[] = ['ทดสอบ'];
 
+// Visual Notes are infographics pulled from articles. Every note must name its source article.
 export interface VisualNote {
   id: string;
   code: string;
@@ -12,10 +15,16 @@ export interface VisualNote {
   image?: string;
   alt: string;
   sourceNote: string;
-  href: string;
-  linkLabel: string;
-  /** Related story or article. Omit to hide the modal's continue link. */
-  articleUrl?: string;
+  /** Slug of the source article. Required; a missing value is a type error. */
+  article: (typeof ARTICLES)[number]['slug'];
+}
+
+export function sourceArticle(note: VisualNote): Article {
+  const article = articleBySlug(note.article);
+  if (!article) {
+    throw new Error(`Visual note ${note.id} has no article: ${note.article}`);
+  }
+  return article;
 }
 
 export const VISUAL_NOTES: VisualNote[] = [
@@ -30,9 +39,7 @@ export const VISUAL_NOTES: VisualNote[] = [
     image: '/infographics/test-01.jpg',
     alt: 'ภาพทดสอบ: ภาพวาดนามธรรมแนวตั้งโทนสีอ่อน',
     sourceNote: 'Fons Heijnsbroek, Temporary portrait (2007) · CC0',
-    href: '/stories/why-prices-still-rise',
-    linkLabel: '(คลี่ต่อ →)',
-    articleUrl: '/stories/why-prices-still-rise'
+    article: 'what-averages-hide'
   },
   {
     id: 'vn-02',
@@ -45,7 +52,8 @@ export const VISUAL_NOTES: VisualNote[] = [
     image: '/infographics/test-02.jpg',
     alt: 'ภาพทดสอบ 2: ภาพทะเลแนวนอนมีเรือไกลขอบฟ้า',
     sourceNote: 'Max Jensen, A Seascape with Steamer on the Horizon · Public domain',
-    href: '/stories/why-prices-still-rise',
-    linkLabel: '(คลี่ต่อ →)'
+    article: 'why-open-data-fails-in-pdfs'
   }
 ];
+
+for (const note of VISUAL_NOTES) sourceArticle(note);
