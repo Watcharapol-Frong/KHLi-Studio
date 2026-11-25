@@ -37,7 +37,14 @@
   }
 
   function onDialogClick(event: MouseEvent) {
-    if (event.target === dialogEl) closeLightbox();
+    if (!dialogEl) return;
+    const rect = dialogEl.getBoundingClientRect();
+    const inside =
+      event.clientX >= rect.left &&
+      event.clientX <= rect.right &&
+      event.clientY >= rect.top &&
+      event.clientY <= rect.bottom;
+    if (!inside) closeLightbox();
   }
 
   function onDialogKeydown(event: KeyboardEvent) {
