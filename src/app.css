@@ -2076,7 +2076,7 @@ html[data-theme="dark"] .scrolly-step.is-active {
 }
 
 @media (min-width: 768px) {
-  .vn-poster-stack-left {
+  .vn-poster-stack-left.is-staggered {
     margin-top: var(--s7);
   }
 }
@@ -2108,6 +2108,50 @@ html[data-theme="dark"] .scrolly-step.is-active {
   transform: scale(1.015);
 }
 
+.vn-poster-slot {
+  aspect-ratio: 4 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  cursor: default;
+  background: #ffffff;
+  color: #0a0a0a;
+}
+
+.vn-poster-slot-frame {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  background: #f8f6f9;
+  border: 2px dashed rgba(10, 10, 10, 0.45);
+}
+
+.vn-poster-slot-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.vn-poster-slot-path,
+.vn-poster-slot-note {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #555555;
+}
+
+.vn-category-chip {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
 .vn-poster-meta {
   display: flex;
   flex-wrap: wrap;
@@ -2119,32 +2163,76 @@ html[data-theme="dark"] .scrolly-step.is-active {
   border-top: var(--rule);
 }
 
-.visual-note-lightbox {
-  max-width: min(960px, 94vw);
-  width: 100%;
-  padding: var(--s4);
+dialog.studio-dialog.visual-note-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #070609;
+  color: #f3acf0;
+  overflow: hidden;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.visual-note-lightbox-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--s3);
-  padding-bottom: var(--s3);
-  border-bottom: var(--rule);
+dialog.studio-dialog.visual-note-lightbox:not([open]) {
+  display: none;
+}
+
+dialog.studio-dialog.visual-note-lightbox::backdrop {
+  background: #070609;
+  opacity: 1;
 }
 
 .visual-note-lightbox-img {
   display: block;
-  width: 100%;
-  max-height: 78vh;
+  width: auto;
+  height: auto;
+  max-width: 100vw;
+  max-height: 100vh;
+  max-height: 100dvh;
+  margin: 0;
   object-fit: contain;
-  margin-top: var(--s3);
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.visual-note-lightbox-close {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 2;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: rgba(7, 6, 9, 0.78);
+  color: #f3acf0;
+  cursor: pointer;
+}
+
+.visual-note-lightbox-close:focus-visible {
+  outline: 3px solid #f3acf0;
+  outline-offset: 2px;
 }
 
 html[data-theme="dark"] .vn-poster-btn {
   background-color: #1F1C26;
-  border-color: rgba(245, 242, 247, 0.35);
+  border-color: #F3ACF0;
+}
+
+html[data-theme="dark"] .vn-poster-slot {
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #F3ACF0;
 }
 
 /* === About Page — How We Work & Work With Us === */

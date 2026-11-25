@@ -1,43 +1,101 @@
 <script lang="ts">
-  import { topicById } from '$lib/data/site';
+  import { tick } from 'svelte';
   import { VISUAL_NOTES, type VisualNote } from '$lib/data/visualNotes';
 
   let activeNote = $state<VisualNote | null>(null);
   let dialogEl: HTMLDialogElement | undefined = $state();
+  let closeBtn: HTMLButtonElement | undefined = $state();
+  let lastTrigger: HTMLButtonElement | null = null;
 
   const leftNotes = VISUAL_NOTES.filter((_, i) => i % 2 === 0);
   const rightNotes = VISUAL_NOTES.filter((_, i) => i % 2 === 1);
 
-  function openLightbox(note: VisualNote) {
+  async function openLightbox(note: VisualNote, trigger: HTMLButtonElement) {
+    if (!note.image) return;
+    lastTrigger = trigger;
     activeNote = note;
-    if (dialogEl && typeof dialogEl.showModal === 'function') {
+    await tick();
+    if (dialogEl && typeof dialogEl.showModal === 'function' && !dialogEl.open) {
       dialogEl.showModal();
     }
+    closeBtn?.focus();
   }
 
   function closeLightbox() {
     if (dialogEl && typeof dialogEl.close === 'function' && dialogEl.open) {
       dialogEl.close();
+      return;
     }
+    releaseLightbox();
+  }
+
+  function releaseLightbox() {
     activeNote = null;
+    const trigger = lastTrigger;
+    lastTrigger = null;
+    trigger?.focus();
+  }
+
+  function onDialogClick(event: MouseEvent) {
+    if (event.target === dialogEl) closeLightbox();
+  }
+
+  function onDialogKeydown(event: KeyboardEvent) {
+    if (event.key !== 'Tab' || !dialogEl?.open) return;
+    const focusable = [
+      ...dialogEl.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ];
+    if (focusable.length === 0) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    const inside = active instanceof Node && dialogEl.contains(active);
+    if (event.shiftKey) {
+      if (!inside || active === first) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (!inside || active === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 </script>
 
 {#snippet posterItem(note: VisualNote)}
-  {@const topic = topicById(note.topic)}
   <figure class="vn-poster-item">
-    <button
-      type="button"
-      class="vn-poster-btn"
-      aria-label="ขยายรูปภาพ {note.title}"
-      onclick={() => openLightbox(note)}
-    >
-      <img class="vn-poster-img" src={note.image} alt={note.alt} loading="lazy" />
-    </button>
+    {#if note.image}
+      <button
+        type="button"
+        class="vn-poster-btn"
+        aria-haspopup="dialog"
+        aria-expanded={activeNote?.id === note.id}
+        aria-label="ขยายรูปภาพ {note.title}"
+        onclick={(event) => {
+          const trigger = event.currentTarget;
+          if (trigger instanceof HTMLButtonElement) openLightbox(note, trigger);
+        }}
+      >
+        <img class="vn-poster-img" src={note.image} alt="" loading="lazy" decoding="async" />
+      </button>
+    {:else}
+      <div class="vn-poster-btn vn-poster-slot">
+        <div class="vn-poster-slot-frame">
+          <p class="vn-poster-slot-title">Infographic Image Slot</p>
+          <p class="vn-poster-slot-path">public/infographics/</p>
+          <p class="vn-poster-slot-note">(รองรับทุกสัดส่วนภาพ เช่น 4:5, 3:4, 1:1)</p>
+        </div>
+      </div>
+    {/if}
     <figcaption class="vn-poster-meta">
       <div>
         <span class="t-micro tnum">{note.code}</span>
-        <span class="track-chip track-chip-{note.topic}" style="margin-left:8px;">{topic.label}</span>
+        <span class="track-chip vn-category-chip" style="margin-left:8px;">{note.category}</span>
         <p class="t-lead" style="margin-top:8px;">{note.title}</p>
       </div>
       <a class="btn-text t-micro u-anim" href={note.href}>{note.linkLabel}</a>
@@ -58,38 +116,40 @@
 
   <div class="grid">
     <div class="col-full note-wall vn-poster-wall">
-      <div class="note-stack vn-poster-stack-left">
-        {#each leftNotes as note (note.id)}
-          {@render posterItem(note)}
-        {/each}
-      </div>
-      <div class="note-stack vn-poster-stack-right">
-        {#each rightNotes as note (note.id)}
-          {@render posterItem(note)}
-        {/each}
-      </div>
+      {#if leftNotes.length}
+        <div class="note-stack vn-poster-stack-left" class:is-staggered={rightNotes.length > 0}>
+          {#each leftNotes as note (note.id)}
+            {@render posterItem(note)}
+          {/each}
+        </div>
+      {/if}
+      {#if rightNotes.length}
+        <div class="note-stack vn-poster-stack-right">
+          {#each rightNotes as note (note.id)}
+            {@render posterItem(note)}
+          {/each}
+        </div>
+      {/if}
     </div>
   </div>
 
   <dialog
     class="studio-dialog visual-note-lightbox"
     bind:this={dialogEl}
-    aria-label={activeNote ? activeNote.title : 'Infographic preview'}
-    onclick={(e) => {
-      if (e.target === dialogEl) closeLightbox();
-    }}
-    onclose={() => (activeNote = null)}
+    aria-label={activeNote ? activeNote.alt : 'ขยายรูปภาพ'}
+    onclick={onDialogClick}
+    onkeydown={onDialogKeydown}
+    onclose={releaseLightbox}
   >
-    {#if activeNote}
-      <div class="visual-note-lightbox-head">
-        <div>
-          <p class="t-micro tnum">{activeNote.code} · {activeNote.sourceNote}</p>
-          <h3 class="t-lead" style="margin-top:4px;">{activeNote.title}</h3>
-        </div>
-        <button type="button" class="btn-text t-micro u-anim" onclick={closeLightbox}>
-          (Close)
-        </button>
-      </div>
+    {#if activeNote?.image}
+      <button
+        type="button"
+        class="visual-note-lightbox-close t-micro"
+        bind:this={closeBtn}
+        onclick={closeLightbox}
+      >
+        (Close)
+      </button>
       <img class="visual-note-lightbox-img" src={activeNote.image} alt={activeNote.alt} />
     {/if}
   </dialog>
