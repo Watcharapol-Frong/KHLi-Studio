@@ -88,10 +88,12 @@
           if (trigger instanceof HTMLButtonElement) openLightbox(note, trigger);
         }}
       >
+        <span class="vn-poster-bar">{note.code} · {note.category}</span>
         <img class="vn-poster-img" src={note.image} alt="" loading="lazy" decoding="async" />
       </button>
     {:else}
       <div class="vn-poster-btn vn-poster-slot">
+        <span class="vn-poster-bar">{note.code} · {note.category}</span>
         <div class="vn-poster-slot-frame">
           <p class="vn-poster-slot-title">Infographic Image Slot</p>
           <p class="vn-poster-slot-path">public/infographics/</p>
@@ -100,11 +102,7 @@
       </div>
     {/if}
     <figcaption class="vn-poster-meta">
-      <div>
-        <span class="t-micro tnum">{note.code}</span>
-        <span class="track-chip vn-category-chip" style="margin-left:8px;">{note.category}</span>
-        <p class="t-lead" style="margin-top:8px;">{note.title}</p>
-      </div>
+      <p class="t-lead">{note.title}</p>
       <a class="btn-text t-micro u-anim" href={note.href}>{note.linkLabel}</a>
     </figcaption>
   </figure>

@@ -2084,22 +2084,41 @@ html[data-theme="dark"] .scrolly-step.is-active {
 .vn-poster-item {
   display: flex;
   flex-direction: column;
+  padding: 10px;
 }
 
 .vn-poster-btn {
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   padding: 0;
-  border: var(--rule-strong);
-  background: var(--paper);
+  border: 2px solid #0a0a0a;
+  background: #ffffff;
+  box-shadow: 0 0 0 10px #f3acf0;
   overflow: hidden;
   cursor: zoom-in;
+  color: #f3acf0;
+  text-align: left;
+}
+
+.vn-poster-bar {
+  display: block;
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  background: #0a0a0a;
+  color: #f3acf0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .vn-poster-img {
   display: block;
   width: 100%;
   height: auto;
+  object-fit: cover;
   transition: transform 0.2s ease;
 }
 
@@ -2109,11 +2128,12 @@ html[data-theme="dark"] .scrolly-step.is-active {
 }
 
 .vn-poster-slot {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
   cursor: default;
   background: #ffffff;
   color: #0a0a0a;
@@ -2121,7 +2141,8 @@ html[data-theme="dark"] .scrolly-step.is-active {
 
 .vn-poster-slot-frame {
   width: 100%;
-  height: 100%;
+  flex: 1 1 auto;
+  aspect-ratio: 4 / 5;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2275,8 +2296,9 @@ dialog.studio-dialog.visual-note-lightbox::backdrop {
 }
 
 html[data-theme="dark"] .vn-poster-btn {
-  background-color: #1F1C26;
-  border-color: #F3ACF0;
+  background-color: #ffffff;
+  border-color: #0a0a0a;
+  color: #f3acf0;
 }
 
 html[data-theme="dark"] .vn-poster-slot {
