@@ -709,6 +709,7 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
   height: var(--header-h);
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   flex-shrink: 0;
 }
 
