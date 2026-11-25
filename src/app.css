@@ -2257,8 +2257,8 @@ dialog.studio-dialog.visual-note-lightbox::backdrop {
   width: auto;
   height: auto;
   max-width: min(1120px, calc(100vw - 72px));
-  max-height: calc(100vh - 108px);
-  max-height: calc(100dvh - 108px);
+  max-height: calc(100vh - 132px);
+  max-height: calc(100dvh - 132px);
   margin: 0;
   object-fit: contain;
   align-self: center;
