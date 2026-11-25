@@ -1473,6 +1473,11 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
 .article-row[data-track="craft"]:hover td { --hover-bg: var(--lavender); --hover-fg: var(--ink); }
 .article-row[data-track="systems"]:hover td { --hover-bg: var(--blue); --hover-fg: var(--paper); }
 
+/* Compact meta used only by the mobile article list. */
+.article-mobile-meta {
+  display: none;
+}
+
 @media (max-width: 1023px) and (min-width: 768px) {
   .articles-table .col-authors {
     display: none;
@@ -1511,6 +1516,103 @@ html:not(.motion-on) .btn-primary:not([aria-disabled="true"]):hover::before {
   }
   .responsive-table td.num {
     text-align: left;
+  }
+
+  /* Articles: title + one muted meta line. Desktop table is unchanged. */
+  .articles-table caption {
+    display: block;
+    width: 100%;
+  }
+
+  .articles-table tbody {
+    border-top: var(--rule);
+  }
+
+  .articles-table tr.article-row {
+    border-bottom: var(--rule);
+    padding: 0;
+  }
+
+  .articles-table td::before {
+    content: none;
+    display: none;
+  }
+
+  .articles-table .article-col-id,
+  .articles-table .col-authors,
+  .articles-table .article-col-category,
+  .articles-table .article-col-date,
+  .articles-table .article-col-read {
+    display: none;
+  }
+
+  .articles-table td.article-title-cell {
+    padding: 0;
+  }
+
+  .articles-table .article-title-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px 0 15px;
+    font-weight: 600;
+  }
+
+  .articles-table .article-title-link::after {
+    display: none;
+  }
+
+  .articles-table .article-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.65;
+  }
+
+  .articles-table .article-mobile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    color: color-mix(in srgb, var(--fg) 62%, transparent);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .articles-table .article-mobile-meta .track-chip {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+    padding: 1px 6px;
+  }
+
+  .articles-table .article-mobile-dot {
+    color: color-mix(in srgb, var(--fg) 45%, transparent);
+  }
+
+  .articles-table .article-row:hover td,
+  .articles-table .article-row:focus-within td,
+  .articles-table .article-row:active td {
+    background-color: transparent;
+    color: var(--fg);
+  }
+
+  .articles-table .article-row:hover .article-title-link,
+  .articles-table .article-row:focus-within .article-title-link,
+  .articles-table .article-row:active .article-title-link {
+    background-color: color-mix(in srgb, var(--sodium) 46%, var(--bg));
+  }
+
+  .articles-table .article-row:hover .article-title,
+  .articles-table .article-row:focus-within .article-title,
+  .articles-table .article-row:active .article-title {
+    text-decoration: underline;
+    text-decoration-color: var(--sodium);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
   }
 }
 

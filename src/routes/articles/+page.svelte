@@ -145,16 +145,17 @@
             {#each filtered as article (article.slug)}
               {@const authorNames = article.authorIds.map((id) => memberById(id).name).join(', ')}
               <tr class="article-row" data-track={article.topic}>
-                <td data-label="№" class="t-small tnum">{article.id}</td>
-                <td data-label="ชื่อบทความ" class="t-small fw-600">
-                  <a class="u-anim" href="/articles/{article.slug}">{article.title}</a>
+                <td data-label="№" class="t-small tnum article-col-id">{article.id}</td>
+                <td data-label="ชื่อบทความ" class="t-small fw-600 article-title-cell">
+                  <a class="u-anim article-title-link" href="/articles/{article.slug}"
+                    ><span class="article-title">{article.title}</span><span class="article-mobile-meta"><span class="track-chip track-chip-{article.topic}">{article.category}</span><span class="article-mobile-dot" aria-hidden="true">·</span><time class="tnum" datetime={article.publishedAt}>{article.publishedAt}</time></span></a>
                 </td>
                 <td data-label="ผู้เขียน" class="t-small col-authors">{authorNames}</td>
-                <td data-label="หมวดหมู่" class="t-small">
+                <td data-label="หมวดหมู่" class="t-small article-col-category">
                   <span class="track-chip track-chip-{article.topic}">{article.category}</span>
                 </td>
-                <td data-label="วันที่เผยแพร่" class="t-small tnum">{article.publishedAt}</td>
-                <td data-label="เวลาอ่าน" class="t-small tnum">{article.readTime}</td>
+                <td data-label="วันที่เผยแพร่" class="t-small tnum article-col-date">{article.publishedAt}</td>
+                <td data-label="เวลาอ่าน" class="t-small tnum article-col-read">{article.readTime}</td>
               </tr>
             {/each}
           </tbody>
