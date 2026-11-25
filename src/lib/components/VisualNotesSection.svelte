@@ -149,15 +149,24 @@
     onclose={releaseLightbox}
   >
     {#if activeNote?.image}
-      <button
-        type="button"
-        class="visual-note-lightbox-close t-micro"
-        bind:this={closeBtn}
-        onclick={closeLightbox}
-      >
-        (Close)
-      </button>
+      <div class="visual-note-lightbox-bar">
+        <p class="visual-note-lightbox-kicker">{activeNote.code} · {activeNote.category}</p>
+        <button
+          type="button"
+          class="visual-note-lightbox-close t-micro"
+          bind:this={closeBtn}
+          onclick={closeLightbox}
+        >
+          (Close)
+        </button>
+      </div>
       <img class="visual-note-lightbox-img" src={activeNote.image} alt={activeNote.alt} />
+      <div class="visual-note-lightbox-foot">
+        <p class="visual-note-lightbox-credit">คลี่ · KHLi Visual Note</p>
+        {#if activeNote.articleUrl}
+          <a class="visual-note-lightbox-more" href={activeNote.articleUrl}>อ่านบทความต่อ →</a>
+        {/if}
+      </div>
     {/if}
   </dialog>
 </section>

@@ -14,6 +14,8 @@ export interface VisualNote {
   sourceNote: string;
   href: string;
   linkLabel: string;
+  /** Related story or article. Omit to hide the modal's continue link. */
+  articleUrl?: string;
 }
 
 export const VISUAL_NOTES: VisualNote[] = [
@@ -26,6 +28,7 @@ export const VISUAL_NOTES: VisualNote[] = [
     alt: 'ภาพทดสอบ: ภาพวาดนามธรรมโทนเขียวและเหลือง',
     sourceNote: 'Fons Heijnsbroek, Color Tale (2008) · CC0',
     href: '/stories/why-prices-still-rise',
-    linkLabel: '(คลี่ต่อ →)'
+    linkLabel: '(คลี่ต่อ →)',
+    articleUrl: '/stories/why-prices-still-rise'
   }
 ];
