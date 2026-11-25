@@ -37,7 +37,14 @@
   }
 
   function onDialogClick(event: MouseEvent) {
-    if (event.target === dialogEl) closeLightbox();
+    if (!dialogEl) return;
+    const rect = dialogEl.getBoundingClientRect();
+    const inside =
+      event.clientX >= rect.left &&
+      event.clientX <= rect.right &&
+      event.clientY >= rect.top &&
+      event.clientY <= rect.bottom;
+    if (!inside) closeLightbox();
   }
 
   function onDialogKeydown(event: KeyboardEvent) {
@@ -81,10 +88,12 @@
           if (trigger instanceof HTMLButtonElement) openLightbox(note, trigger);
         }}
       >
+        <span class="vn-poster-bar">{note.code} · {note.category}</span>
         <img class="vn-poster-img" src={note.image} alt="" loading="lazy" decoding="async" />
       </button>
     {:else}
       <div class="vn-poster-btn vn-poster-slot">
+        <span class="vn-poster-bar">{note.code} · {note.category}</span>
         <div class="vn-poster-slot-frame">
           <p class="vn-poster-slot-title">Infographic Image Slot</p>
           <p class="vn-poster-slot-path">public/infographics/</p>
@@ -93,12 +102,8 @@
       </div>
     {/if}
     <figcaption class="vn-poster-meta">
-      <div>
-        <span class="t-micro tnum">{note.code}</span>
-        <span class="track-chip vn-category-chip" style="margin-left:8px;">{note.category}</span>
-        <p class="t-lead" style="margin-top:8px;">{note.title}</p>
-      </div>
-      <a class="btn-text t-micro u-anim" href={note.href}>{note.linkLabel}</a>
+      <p class="t-lead">{note.title}</p>
+      <a class="btn-text t-micro u-anim" href="/articles/{note.article}">(คลี่ต่อ →)</a>
     </figcaption>
   </figure>
 {/snippet}
@@ -142,15 +147,22 @@
     onclose={releaseLightbox}
   >
     {#if activeNote?.image}
-      <button
-        type="button"
-        class="visual-note-lightbox-close t-micro"
-        bind:this={closeBtn}
-        onclick={closeLightbox}
-      >
-        (Close)
-      </button>
+      <div class="visual-note-lightbox-bar">
+        <p class="visual-note-lightbox-kicker">{activeNote.code} · {activeNote.category}</p>
+        <button
+          type="button"
+          class="visual-note-lightbox-close t-micro"
+          bind:this={closeBtn}
+          onclick={closeLightbox}
+        >
+          (Close)
+        </button>
+      </div>
       <img class="visual-note-lightbox-img" src={activeNote.image} alt={activeNote.alt} />
+      <div class="visual-note-lightbox-foot">
+        <p class="visual-note-lightbox-credit">คลี่ · KHLi Visual Note</p>
+        <a class="visual-note-lightbox-more" href="/articles/{activeNote.article}">อ่านบทความต่อ →</a>
+      </div>
     {/if}
   </dialog>
 </section>
