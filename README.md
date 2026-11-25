@@ -1,6 +1,6 @@
 # KHLi
 
-KHLi (คลี่) is the site for [khli.studio](https://khli.studio), a Bangkok studio for data storytelling and visual journalism. The line on the studio is **เรื่องใกล้ตัว คลี่ด้วยข้อมูล**.
+KHLi (คลี่) is the site for [khli.studio](https://khli.studio), a Bangkok studio for data scrollytelling and visual journalism. The line on the studio is **เรื่องใกล้ตัว คลี่ด้วยข้อมูล**.
 
 The published work is a static site: interactive scrollytelling stories, editorial articles, and visual notes. The stories, articles, and categories in the repo are intentional demo placeholders. Keep them working until real pieces replace them.
 
