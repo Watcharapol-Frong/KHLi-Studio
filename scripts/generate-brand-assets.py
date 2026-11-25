@@ -214,7 +214,7 @@ def og_image() -> Image.Image:
 
     slogan_y = word_y + word_h + 64
     draw.text((margin, slogan_y), "เรื่องใกล้ตัว คลี่ด้วยข้อมูล", font=thai, fill=INK)
-    draw.text((margin, slogan_y + 78), "Data storytelling & visual journalism", font=latin, fill=INK)
+    draw.text((margin, slogan_y + 78), "Data scrollytelling & visual journalism", font=latin, fill=INK)
 
     footer_y = 548
     draw.text((margin, footer_y), "khli.studio", font=latin_reg, fill=INK)
