@@ -218,12 +218,9 @@ def og_image() -> Image.Image:
 
     footer_y = 548
     draw.text((margin, footer_y), "khli.studio", font=latin_reg, fill=INK)
-    right = "Bangkok"
-    right_w = draw.textlength(right, font=latin_reg)
-    draw.text((width - margin - right_w, footer_y), right, font=latin_reg, fill=INK)
 
     # Quiet Thai credit under the English line, kept off the stripe.
-    draw.text((margin, slogan_y + 122), "สื่อเล่าเรื่องด้วยข้อมูลจากกรุงเทพฯ", font=thai_reg, fill=INK)
+    draw.text((margin, slogan_y + 122), "สื่อเล่าเรื่องด้วยข้อมูล", font=thai_reg, fill=INK)
 
     paint_stripe(img, height - 16, 16)
     return img
