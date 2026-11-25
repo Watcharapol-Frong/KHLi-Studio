@@ -104,7 +104,7 @@ export interface AboutContent {
 export const SITE_META = {
   name: 'KHLi',
   footerLogo: 'khli.studio',
-  tagline: 'Data scrollytelling Media & Visual Journalism',
+  tagline: 'Data Scrollytelling Media & Visual Journalism',
   location: {
     studio: 'KHLi Studio',
     city: 'Bangkok',
@@ -112,7 +112,7 @@ export const SITE_META = {
     email: 'frongbook@hotmail.com'
   },
   siteTitleSuffix: ' — KHLi',
-  homeTitle: 'KHLi — Data scrollytelling Media & Visual Journalism',
+  homeTitle: 'KHLi — Data Scrollytelling Media & Visual Journalism',
   colophon:
     'Set in Inter Tight (Google Fonts) and the KHLi 7×9 bitmap, drawn as rectangles in code. Built with SvelteKit, TypeScript and D3.js for open data storytelling.',
   honesty:
@@ -199,7 +199,7 @@ export const TOPICS: Topic[] = [
 
 export const HERO_COPY = {
   h1: 'KHLi, a data scrollytelling media studio publishing interactive scrollytelling and visual journalism.',
-  address: ['KHLi Studio', 'Data scrollytelling'],
+  address: ['KHLi Studio', 'Data Scrollytelling'],
   date: 'EST. 2026',
   cycle: [
     { desktop: 'KNOWLEDGE', mobile: ['KNOW', 'LEDGE'], caption: '(K — Knowledge)' },
