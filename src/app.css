@@ -228,6 +228,17 @@ button {
   letter-spacing: -0.015em;
 }
 
+/* Anuphan tone marks and below-base vowels overflow the old leading
+   (h1 line boxes overlapped; h2 ink gap was ~1.5px). Menu links reuse
+   .t-h1 on anchors, so only real headings pick this up. */
+h1.t-h1 {
+  line-height: 1.45;
+}
+
+h2.t-h2 {
+  line-height: 1.5;
+}
+
 .tnum {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1, "zero" 1;
@@ -343,6 +354,16 @@ button {
   .col-7-12 { grid-column: 7 / 13; }
   .col-8-12 { grid-column: 8 / 13; }
   .col-9-12 { grid-column: 9 / 13; }
+}
+
+/* Section eyebrows — p.col-1-3.t-micro such as (About), (Stories) —
+   sit in the same grid as the headline. Below 1024px those columns
+   stack and the grid has no row-gap, so the label touches the heading.
+   --s3 is 16px. Desktop keeps them side by side, top-aligned. */
+@media (max-width: 1023px) {
+  .grid > p.col-1-3.t-micro + :is(.col-5-12, h1, h2) {
+    margin-top: var(--s3);
+  }
 }
 
 /* Header */
