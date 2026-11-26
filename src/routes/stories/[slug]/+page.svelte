@@ -1,7 +1,10 @@
 <script lang="ts">
   import { SITE_META, memberById, topicById } from '$lib/data/site';
+  import { storyStat } from '$lib/data/stories';
+  import { PLACEHOLDERS } from '$lib/data/growth/stations';
   import { buildWeaveSvg } from '$lib/utils/weaves';
   import ScrollyStage from '$lib/components/ScrollyStage.svelte';
+  import GrowthTimeline from '$lib/components/GrowthTimeline.svelte';
   import Seo from '$lib/components/Seo.svelte';
   import type { PageData } from './$types';
 
@@ -16,8 +19,38 @@
   title="{story.title}{SITE_META.siteTitleSuffix}"
   description={story.subtitle}
   type="article"
+  noindex={story.draft === true}
 />
 
+{#if story.format === 'timeline'}
+  <GrowthTimeline />
+
+  <section class="sec" data-surface="paper" data-pager="Sources">
+    <div class="grid">
+      <div class="col-full meta-box">
+        <div>
+          <p class="t-micro">(ที่มาของข้อมูล · Data Source)</p>
+          <p class="t-small" style="margin-top:8px;">{story.dataSource}</p>
+        </div>
+        <div>
+          <p class="t-micro">(วิธีคิดและการเปรียบเทียบ · Methodology)</p>
+          <p class="t-small" style="margin-top:8px;">{story.methodology}</p>
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <p class="t-micro">(ยังไม่ยืนยัน และยังเติมไม่ครบ)</p>
+          <ul class="placeholder-list">
+            {#each PLACEHOLDERS as item (item.text)}
+              <li class="t-small">
+                <span class="draft-chip">{item.mark === 'เติม' ? 'เติมภายหลัง' : 'ยังไม่ยืนยัน'}</span>
+                {item.text}
+              </li>
+            {/each}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+{:else}
 <section class="sub-sec" data-surface="sodium" data-pager="Story">
   <div class="grid">
     <div class="col-1-3">
@@ -58,6 +91,7 @@
     </div>
   </div>
 </section>
+{/if}
 
 <section class="sec" data-surface="sodium" data-pager="More stories">
   <div class="grid">
@@ -99,7 +133,7 @@
                 <p class="t-small story-card-summary">{item.subtitle}</p>
               </div>
               <div class="story-card-foot">
-                <span class="t-micro">{item.readTime} · {item.steps.length} เฟรม</span>
+                <span class="t-micro">{item.readTime} · {storyStat(item)}</span>
                 <span class="t-micro u-anim">(คลี่ดูเรื่องนี้ →)</span>
               </div>
             </div>

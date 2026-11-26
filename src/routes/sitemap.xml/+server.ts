@@ -1,5 +1,5 @@
 import { ARTICLES } from '$lib/data/articles';
-import { STORIES } from '$lib/data/stories';
+import { publishedStories } from '$lib/data/stories';
 import { absoluteUrl } from '$lib/seo';
 
 export const prerender = true;
@@ -11,7 +11,8 @@ interface SitemapEntry {
 
 export function GET() {
   const articleDates = ARTICLES.map((article) => article.publishedAt);
-  const storyDates = STORIES.map((story) => story.publishedAt);
+  const stories = publishedStories();
+  const storyDates = stories.map((story) => story.publishedAt);
   const latest = (dates: string[]) => (dates.length ? dates.reduce((a, b) => (a > b ? a : b)) : undefined);
 
   const entries: SitemapEntry[] = [
@@ -20,7 +21,7 @@ export function GET() {
     { path: '/articles', lastmod: latest(articleDates) },
     ...ARTICLES.map((article) => ({ path: `/articles/${article.slug}`, lastmod: article.publishedAt })),
     { path: '/stories', lastmod: latest(storyDates) },
-    ...STORIES.map((story) => ({ path: `/stories/${story.slug}`, lastmod: story.publishedAt }))
+    ...stories.map((story) => ({ path: `/stories/${story.slug}`, lastmod: story.publishedAt }))
   ];
 
   const urls = entries.map((entry) => {

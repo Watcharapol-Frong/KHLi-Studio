@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { STORIES, storyBySlug } from '$lib/data/stories';
+import { STORIES, publishedStories, storyBySlug } from '$lib/data/stories';
 import type { EntryGenerator, PageLoad } from './$types';
 
 export const entries: EntryGenerator = () => {
@@ -11,6 +11,8 @@ export const load: PageLoad = ({ params }) => {
   if (!story) {
     error(404, 'Story not found');
   }
-  const related = STORIES.filter((s) => s.slug !== story.slug).slice(0, 2);
+  const related = publishedStories()
+    .filter((s) => s.slug !== story.slug)
+    .slice(0, 2);
   return { story, related };
 };

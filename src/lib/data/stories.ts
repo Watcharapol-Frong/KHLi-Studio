@@ -28,6 +28,8 @@ export const STORY_CATEGORIES: StoryCategory[] = [
   'การอ่านข้อมูล'
 ];
 
+export type StoryFormat = 'bars' | 'timeline';
+
 export interface DataStory {
   slug: string;
   id: string;
@@ -40,6 +42,10 @@ export interface DataStory {
   readTime: string;
   authorIds: string[];
   featured: boolean;
+  /** Unpublished drafts stay out of the homepage, sitemap, and related links. */
+  draft?: boolean;
+  /** `timeline` is a full-bleed time scale. Defaults to the bar-chart scrolly. */
+  format?: StoryFormat;
   coverImage?: string;
   coverAlt?: string;
   summary: string;
@@ -49,6 +55,28 @@ export interface DataStory {
 }
 
 export const STORIES: DataStory[] = [
+  {
+    slug: 'grew-fast-then-slowed',
+    id: 'draft-growth-01',
+    title: 'ไทยเคยโตเร็ว แล้วอะไรทำให้เราไปต่อช้าลง',
+    subtitle: 'เดินตามเวลาตั้งแต่ปี 1960 ถึง 2056 ทุกปียาวเท่ากัน เพื่อดูว่าฝีเท้าที่ช้าลงกินระยะทางเท่าไร',
+    topic: 'craft',
+    category: 'ปากท้องและเศรษฐกิจ',
+    year: 2026,
+    publishedAt: '2026-11-26',
+    readTime: 'ร่าง · เลื่อนตามเวลา',
+    authorIds: ['frong-watcharapol', 'khli-editorial'],
+    featured: false,
+    draft: true,
+    format: 'timeline',
+    summary:
+      'ร่างแรกของเรื่องเส้นเวลา ระยะบนจอเท่ากับเวลาที่ผ่านไป เส้นทึบคือสิ่งที่เกิดแล้วถึงปี 2025 เส้นประคือฉากทัศน์ และธงคือเป้าหมายที่ยังไม่เกิด เกาหลีใต้เป็นเส้นจางบนหน่วยเดียวกัน ส่วนไต้หวันไม่มีชุดข้อมูลนี้ใน WDI จึงไม่ใส่',
+    dataSource:
+      'เส้นหลักคือ GDP ต่อหัวของไทย ราคาคงที่ปี 2015 (WDI NY.GDP.PCAP.KD) ปี 1960–2025 รุ่นข้อมูล 11 พ.ย. 2026 ดึงเมื่อ 26 พ.ย. 2026 ค่าที่วาดเป็นตัวเลขดิบ ป้ายปัดทศนิยม 1 ตำแหน่ง อัตราโตรายปีบนเส้นมาจาก NY.GDP.PCAP.KD.ZG เส้นจางคือเกาหลีใต้ตัวชี้วัดเดียวกัน GNI วิธี Atlas (NY.GNP.PCAP.CD) ใช้เฉพาะในข้อความ ไม่ได้วาดบนแกนเดียวกับเส้นนี้ ตัวเลขช่วงเวลา งานในระบบ อัตราส่วนถึงเส้นรายได้สูง และฉากทัศน์ 5.4% / 2.2% / 2.9% มาจากรายงาน World Bank (2026) Building Thailand’s Future Today เส้นรายได้สูง FY27 ที่ 14,375 ดอลลาร์อ้างตามแหล่งในโครงเรื่อง ยังไม่ได้ดาวน์โหลดซ้ำในรอบนี้',
+    methodology:
+      'บนเดสก์ท็อปเลื่อนแนวนอน 1 ปี = 300 พิกเซล ตำแหน่งของปีคือ x = 1,200 + (ปี − 1960) × 300 ความสูงเส้นอดีต 1 พิกเซล = 12 ดอลลาร์ บนมือถือเลื่อนแนวตั้ง 1 ปี = 240 พิกเซล และแกนมูลค่าถูกย่อให้เส้นของไทยพอดีความกว้างจอ เพราะมาตราส่วน 1 พิกเซล = 12 ดอลลาร์ทำให้ปี 2025 สูงเกินจอ อดีตถึงปี 2025 เป็นเส้นทึบ ตั้งแต่ปี 2026 เป็นเส้นประบนพื้นหลังคนละโทน เส้นประทบต้นจากค่าปี 2025 ตามอัตราที่ระบุ เพื่อให้เห็นความชัน ไม่ใช่ตัวเลขรายปีทางการ และไม่ได้ไปชนเส้นรายได้สูงซึ่งคนละหน่วย ธงเท่าตัวคือปีแรกที่ GDP ต่อหัวถึงสองเท่าของจุดตั้ง ธงที่สามเริ่มปี 1991 ตัวเลื่อนท้ายเรื่องใช้ n = ln(14,375 ÷ 7,690) ÷ ln(1 + g) ที่ 2.2% ได้ราวปี 2054 ซึ่งแสดงคู่กับปี 2056 ของธนาคารโลก ตัวเลขช่วง 8.0 / 4.8 / 3.6 / 2.2% เป็นของรายงานซึ่งไม่นับปีที่เศรษฐกิจหด',
+    steps: []
+  },
   {
     slug: 'why-prices-still-rise',
     id: 'pilot-01',
@@ -198,4 +226,13 @@ export const STORIES: DataStory[] = [
 
 export function storyBySlug(slug: string): DataStory | undefined {
   return STORIES.find((s) => s.slug === slug);
+}
+
+export function publishedStories(): DataStory[] {
+  return STORIES.filter((story) => !story.draft);
+}
+
+export function storyStat(story: DataStory): string {
+  if (story.format === 'timeline') return 'เส้นเวลา 1960–2056';
+  return `${story.steps.length} เฟรม`;
 }

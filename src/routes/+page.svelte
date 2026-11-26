@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { HERO_COPY, SITE_META } from '$lib/data/site';
-  import { STORIES } from '$lib/data/stories';
+  import { publishedStories } from '$lib/data/stories';
   import { ARTICLES } from '$lib/data/articles';
   import { svgBitmapText } from '$lib/utils/bitmap';
   import Seo from '$lib/components/Seo.svelte';
@@ -107,7 +107,7 @@
       <h3 class="t-lead">Scrollytelling</h3>
       <p class="t-micro section-kicker">เรื่องเล่าชวนสำรวจความเชื่อมโยง</p>
       <div class="index-list">
-        {#each STORIES as story (story.slug)}
+        {#each publishedStories() as story (story.slug)}
           <a class="index-row" href="/stories/{story.slug}" data-track={story.topic}>
             <div class="t-micro tnum">{story.publishedAt} · {story.readTime}</div>
             <div class="t-small index-title">{story.title}</div>

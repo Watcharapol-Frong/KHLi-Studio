@@ -1,0 +1,79 @@
+# source: World Bank World Development Indicators (WDI)
+# indicator: NY.GNP.PCAP.CD — GNI per capita, Atlas method (current US$)
+# country: THA
+# lastupdated: 2026-11-11 (WDI vintage date)
+# fetched: 2026-11-26 (Asia/Bangkok)
+# api: https://api.worldbank.org/v2/country/THA/indicator/NY.GNP.PCAP.CD?format=json&per_page=100
+# sourceid: 2
+# rows: 66 (values present: 64)
+# values are the raw API numbers; do not invent or round for the plotted series. The outline Table A rounds GDP per capita and growth to 1 decimal for labels.
+# Supporting series (not plotted on the constant-2015 axis). Required for S10, S17, S21, S23.
+# 1960–1961 are blank in WDI. 2025 value is 7690.
+# Do not plot this series on the same axis as constant-2015 GDP per capita.
+year,gni_per_capita_atlas_current_usd
+1960,
+1961,
+1962,120
+1963,120
+1964,130
+1965,140
+1966,160
+1967,170
+1968,190
+1969,200
+1970,210
+1971,220
+1972,220
+1973,270
+1974,340
+1975,400
+1976,430
+1977,470
+1978,550
+1979,630
+1980,740
+1981,790
+1982,790
+1983,790
+1984,820
+1985,820
+1986,860
+1987,990
+1988,1200
+1989,1370
+1990,1540
+1991,1710
+1992,1930
+1993,2170
+1994,2420
+1995,2750
+1996,2960
+1997,2680
+1998,2080
+1999,1980
+2000,1980
+2001,1960
+2002,1980
+2003,2170
+2004,2520
+2005,2770
+2006,3070
+2007,3480
+2008,3900
+2009,4060
+2010,4490
+2011,4840
+2012,5400
+2013,5580
+2014,5620
+2015,5560
+2016,5550
+2017,5800
+2018,6430
+2019,7070
+2020,6910
+2021,7100
+2022,7220
+2023,7210
+2024,7130
+2025,7690

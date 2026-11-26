@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { SITE_META, memberById, topicById } from '$lib/data/site';
-  import { STORIES, STORY_CATEGORIES, type StoryCategory } from '$lib/data/stories';
+  import { STORIES, STORY_CATEGORIES, storyStat, type StoryCategory } from '$lib/data/stories';
   import { buildWeaveSvg } from '$lib/utils/weaves';
   import { normText } from '$lib/utils/rng';
   import { motionStore } from '$lib/stores/motion.svelte';
@@ -161,6 +161,9 @@
                 <div>
                   <div class="story-card-meta">
                     <span class="track-chip track-chip-{story.topic}">{story.category}</span>
+                    {#if story.draft}
+                      <span class="draft-chip">ร่าง · ยังไม่เผยแพร่</span>
+                    {/if}
                     <span class="t-micro tnum">{story.publishedAt}</span>
                   </div>
                   <h2 class="t-h2 story-card-title">{story.title}</h2>
@@ -168,7 +171,7 @@
                 </div>
                 <div class="story-card-foot">
                   <span class="t-micro">
-                    {story.readTime} · {story.steps.length} เฟรม
+                    {story.readTime} · {storyStat(story)}
                   </span>
                   <span class="t-micro u-anim">(คลี่ดูเรื่องนี้ →)</span>
                 </div>
