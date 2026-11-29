@@ -6,17 +6,6 @@
 
   let query = $state('');
   let selectedCategory = $state<ArticleCategory | 'all'>('all');
-  let sortCol = $state<'date' | 'title' | 'id'>('date');
-  let sortDir = $state<'asc' | 'desc'>('desc');
-
-  function toggleSort(col: 'date' | 'title' | 'id') {
-    if (sortCol === col) {
-      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-    } else {
-      sortCol = col;
-      sortDir = col === 'date' ? 'desc' : 'asc';
-    }
-  }
 
   function clearFilters() {
     query = '';
@@ -29,18 +18,16 @@
       if (selectedCategory !== 'all' && a.category !== selectedCategory) return false;
       if (q) {
         const authors = a.authorIds.map((id) => memberById(id).name).join(' ');
-        const hay = normText(`${a.title} ${a.subtitle} ${a.summary} ${a.category} ${authors}`);
+        const takeaways = a.takeaways.join(' ');
+        const hay = normText(
+          `${a.title} ${a.subtitle} ${a.summary} ${a.category} ${authors} ${takeaways}`
+        );
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    const dir = sortDir === 'asc' ? 1 : -1;
-    return [...list].sort((a, b) => {
-      if (sortCol === 'id') return a.id.localeCompare(b.id) * dir;
-      if (sortCol === 'title') return a.title.localeCompare(b.title) * dir;
-      return a.publishedAt.localeCompare(b.publishedAt) * dir;
-    });
+    return [...list].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   });
 </script>
 
@@ -108,58 +95,38 @@
           </button>
         </div>
       {:else}
-        <table class="data-table responsive-table articles-table">
-          <caption class="t-micro">รายการบทความที่เผยแพร่</caption>
-          <thead>
-            <tr>
-              <th
-                class="t-micro"
-                aria-sort={sortCol === 'id' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
-              >
-                <button type="button" class="sort-btn t-micro" onclick={() => toggleSort('id')}>
-                  №
-                </button>
-              </th>
-              <th
-                class="t-micro"
-                aria-sort={sortCol === 'title' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
-              >
-                <button type="button" class="sort-btn t-micro" onclick={() => toggleSort('title')}>
-                  ชื่อบทความ
-                </button>
-              </th>
-              <th class="t-micro col-authors">ผู้เขียน</th>
-              <th class="t-micro">หมวดหมู่</th>
-              <th
-                class="t-micro"
-                aria-sort={sortCol === 'date' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
-              >
-                <button type="button" class="sort-btn t-micro" onclick={() => toggleSort('date')}>
-                  วันที่เผยแพร่
-                </button>
-              </th>
-              <th class="t-micro">เวลาอ่าน</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each filtered as article (article.slug)}
-              {@const authorNames = article.authorIds.map((id) => memberById(id).name).join(', ')}
-              <tr class="article-row" data-track={article.topic}>
-                <td data-label="№" class="t-small tnum article-col-id">{article.id}</td>
-                <td data-label="ชื่อบทความ" class="t-small fw-600 article-title-cell">
-                  <a class="u-anim article-title-link" href="/articles/{article.slug}"
-                    ><span class="article-title">{article.title}</span><span class="article-mobile-meta"><span class="track-chip track-chip-{article.topic}">{article.category}</span><span class="article-mobile-dot" aria-hidden="true">·</span><time class="tnum" datetime={article.publishedAt}>{article.publishedAt}</time></span></a>
-                </td>
-                <td data-label="ผู้เขียน" class="t-small col-authors">{authorNames}</td>
-                <td data-label="หมวดหมู่" class="t-small article-col-category">
+        <div class="articles-index">
+          {#each filtered as article (article.slug)}
+            {@const authorNames = article.authorIds.map((id) => memberById(id).name).join(', ')}
+            <a
+              class="articles-index-row"
+              href="/articles/{article.slug}"
+              data-track={article.topic}
+            >
+              {#if article.coverImage}
+                <div class="articles-index-thumb">
+                  <img
+                    src={article.coverImage}
+                    alt=""
+                    loading="lazy"
+                  />
+                </div>
+              {/if}
+              <div class="articles-index-body">
+                <div class="t-micro tnum articles-index-date">
+                  <time datetime={article.publishedAt}>{article.publishedAt}</time>
+                  · {article.readTime}
+                </div>
+                <h2 class="t-lead articles-index-title">{article.title}</h2>
+                <p class="t-body articles-index-deck">{article.subtitle}</p>
+                <div class="t-micro articles-index-meta">
                   <span class="track-chip track-chip-{article.topic}">{article.category}</span>
-                </td>
-                <td data-label="วันที่เผยแพร่" class="t-small tnum article-col-date">{article.publishedAt}</td>
-                <td data-label="เวลาอ่าน" class="t-small tnum article-col-read">{article.readTime}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
+                  <span>{authorNames}</span>
+                </div>
+              </div>
+            </a>
+          {/each}
+        </div>
       {/if}
     </div>
   </div>

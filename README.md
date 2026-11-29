@@ -34,7 +34,7 @@ Copy `.env.example` to `.env` when you need a canonical URL, a pre-launch noinde
 | --- | --- |
 | `src/lib/data/site.ts` | Name, navigation, KHLi pillars, team, about copy, brand colors |
 | `src/lib/data/stories.ts` | Scrollytelling stories (`/stories`, `/stories/[slug]`) |
-| `src/lib/data/articles.ts` | Editorial articles (`/articles`, `/articles/[slug]`) |
+| `src/lib/data/articles.ts` | Editorial articles (`/articles`, `/articles/[slug]`). Required shape: cover, takeaways, infographics, sources, ≥2 sections. Cite with `[n]`. See `.cursor/rules/articles-structure.mdc`. |
 | `src/lib/data/visualNotes.ts` | Infographic notes on the home page |
 | `public/infographics/` | Visual-note SVG artwork |
 | `public/team/` | Team photos |

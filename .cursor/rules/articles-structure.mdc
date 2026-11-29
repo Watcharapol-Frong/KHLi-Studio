@@ -1,0 +1,58 @@
+---
+description: Required structure and components for KHLi editorial articles
+globs: src/lib/data/articles.ts,src/routes/articles/**/*
+alwaysApply: false
+---
+
+# Articles structure (KHLi)
+
+When adding or editing articles, keep every piece on the same reading layout. Do not invent a parallel template.
+
+## Files
+
+- Data: `src/lib/data/articles.ts`
+- Index: `src/routes/articles/+page.svelte` (editorial list)
+- Detail: `src/routes/articles/[slug]/+page.svelte` (minimal rail + reading column)
+- Footnote helper: `src/lib/utils/footnotes.ts`
+
+## Required fields on every `Article`
+
+| Field | Role |
+| --- | --- |
+| `coverImage`, `coverAlt` | Full-width banner above the layout |
+| `takeaways: string[]` | Highlighted key points under the deck |
+| `infographics: ArticleFigure[]` | Rail gallery (hero + thumbs → lightbox) |
+| `sources: string[]` | Numbered footnotes at the end |
+| `sections` | At least **2** sections (TOC needs headings) |
+
+Optional: `featured`, `figure` / `callout` inside a section.
+
+## Detail page anatomy (do not change casually)
+
+1. Banner (`coverImage`)
+2. Left rail: back link · category · date · authors · TOC `(ในบทความนี้)` · `(อินโฟกราฟิก)` gallery
+3. Main: title · subtitle · takeaways · prose sections · sources
+4. More articles (sodium, date + title only)
+
+Mobile: meta/TOC stay above the article; infographics move **below** the prose.
+
+## Footnotes
+
+- In paragraphs/callouts, cite with `[1]`, `[2]`, … matching `sources` order (1-based).
+- Renderer turns markers into links to `#fn-n`; sources list shows `↑n` back to `#fnref-n`.
+- Do not invent a second citation system.
+
+## Infographics
+
+- Put gallery assets in `public/infographics/`.
+- `infographics[0]` is the large rail preview; the rest are thumbs.
+- Section `figure` may reuse the same files for in-body images.
+
+## Index
+
+Keep the editorial list (search + category chips + date/title/meta). Do not bring back the data-table catalog.
+
+## Stories vs Articles
+
+- **Articles** = long-form reading + static figures + footnotes.
+- **Stories** = sticky scrollytelling (`src/lib/data/stories.ts`). Do not merge the two patterns.
