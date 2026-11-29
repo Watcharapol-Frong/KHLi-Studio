@@ -2,12 +2,15 @@
   import { onMount } from 'svelte';
   import { HERO_COPY, SITE_META } from '$lib/data/site';
   import { STORIES } from '$lib/data/stories';
-  import { ARTICLES } from '$lib/data/articles';
   import { svgBitmapText } from '$lib/utils/bitmap';
   import Seo from '$lib/components/Seo.svelte';
   import HeroCanvas from '$lib/components/HeroCanvas.svelte';
   import FeaturedWorksSection from '$lib/components/FeaturedWorksSection.svelte';
   import VisualNotesSection from '$lib/components/VisualNotesSection.svelte';
+  import type { PageData } from './$types';
+
+  let { data }: { data: PageData } = $props();
+  const articles = $derived(data.articles);
 
   let splitWrapEl: HTMLDivElement | undefined = $state();
 
@@ -88,7 +91,7 @@
   </div>
 </section>
 
-<FeaturedWorksSection />
+<FeaturedWorksSection articles={articles} />
 
 <section class="sec" id="published" data-surface="paper" data-pager="Published">
   <div class="grid">
@@ -132,7 +135,7 @@
       <h3 class="t-lead">Editorial</h3>
       <p class="t-micro section-kicker">สำหรับบทความเชิงลึก บทวิเคราะห์ และข่าวสาร</p>
       <div class="index-list">
-        {#each ARTICLES as article (article.slug)}
+        {#each articles as article (article.slug)}
           <a class="index-row" href="/articles/{article.slug}" data-track={article.topic}>
             <div class="t-micro tnum">
               {article.publishedAt} · {article.readTime}

@@ -1,11 +1,24 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
+
+type ArticleBindings = {
+  DB: D1Database;
+  MEDIA: R2Bucket;
+};
+
 declare global {
   namespace App {
     // interface Error {}
     // interface Locals {}
     // interface PageData {}
     // interface PageState {}
-    // interface Platform {}
+    interface Platform {
+      env: ArticleBindings;
+      context: {
+        waitUntil(promise: Promise<unknown>): void;
+      };
+      caches: CacheStorage;
+      cf?: IncomingRequestCfProperties;
+    }
   }
 
   /**

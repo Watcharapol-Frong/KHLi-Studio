@@ -1,10 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { topicById, type TopicId } from '$lib/data/site';
-  import { ARTICLES } from '$lib/data/articles';
+  import type { Article } from '$lib/data/articles';
   import { STORIES } from '$lib/data/stories';
   import { buildWeaveSvg } from '$lib/utils/weaves';
   import { motionStore } from '$lib/stores/motion.svelte';
+
+  let { articles = [] }: { articles?: Article[] } = $props();
 
   interface FeaturedWorkItem {
     id: string;
@@ -19,36 +21,38 @@
     coverAlt?: string;
   }
 
-  const featuredItems: FeaturedWorkItem[] = [
-    ...STORIES.filter((s) => s.featured).map((s) => ({
-      id: s.id,
-      kind: 'Story' as const,
-      category: s.category,
-      href: `/stories/${s.slug}`,
-      title: s.title,
-      subtitle: s.subtitle,
-      topic: s.topic,
-      meta: `${s.readTime} · ${s.steps.length} เฟรม`,
-      coverImage: s.coverImage,
-      coverAlt: s.coverAlt
-    })),
-    ...ARTICLES.filter((a) => a.featured).map((a) => ({
-      id: a.id,
-      kind: 'Article' as const,
-      category: a.category,
-      href: `/articles/${a.slug}`,
-      title: a.title,
-      subtitle: a.subtitle,
-      topic: a.topic,
-      meta: `${a.readTime} · ${a.category}`,
-      coverImage: a.coverImage,
-      coverAlt: a.coverAlt
-    }))
-  ].slice(0, 2);
-
-  let phases = $state<Record<string, number>>(
-    Object.fromEntries(featuredItems.map((item) => [item.id, 0]))
+  const featuredItems = $derived(
+    [
+      ...STORIES.filter((s) => s.featured).map((s) => ({
+        id: s.id,
+        kind: 'Story' as const,
+        category: s.category,
+        href: `/stories/${s.slug}`,
+        title: s.title,
+        subtitle: s.subtitle,
+        topic: s.topic,
+        meta: `${s.readTime} · ${s.steps.length} เฟรม`,
+        coverImage: s.coverImage,
+        coverAlt: s.coverAlt
+      })),
+      ...articles
+        .filter((a) => a.featured)
+        .map((a) => ({
+          id: a.id,
+          kind: 'Article' as const,
+          category: a.category,
+          href: `/articles/${a.slug}`,
+          title: a.title,
+          subtitle: a.subtitle,
+          topic: a.topic,
+          meta: `${a.readTime} · ${a.category}`,
+          coverImage: a.coverImage,
+          coverAlt: a.coverAlt
+        }))
+    ].slice(0, 2)
   );
+
+  let phases = $state<Record<string, number>>({});
   const busy: Record<string, boolean> = {};
   const timers: Record<string, number> = {};
 
@@ -68,9 +72,10 @@
   }
 
   onMount(() => {
-    const weaveItems = featuredItems.filter((item) => !item.coverImage);
     const idleTimer = window.setInterval(() => {
-      if (!motionStore.on || document.hidden || weaveItems.length === 0) return;
+      if (!motionStore.on || document.hidden) return;
+      const weaveItems = featuredItems.filter((item) => !item.coverImage);
+      if (weaveItems.length === 0) return;
       const pick = weaveItems[Math.floor(Math.random() * weaveItems.length)];
       if (pick) playWeave(pick.id);
     }, 6000);

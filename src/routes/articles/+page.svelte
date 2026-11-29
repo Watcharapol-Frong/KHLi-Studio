@@ -1,11 +1,26 @@
 <script lang="ts">
   import { SITE_META, memberById } from '$lib/data/site';
   import Seo from '$lib/components/Seo.svelte';
-  import { ARTICLES, ARTICLE_CATEGORIES, type ArticleCategory } from '$lib/data/articles';
+  import { ARTICLE_CATEGORIES, type ArticleCategory } from '$lib/data/articles';
   import { normText } from '$lib/utils/rng';
+  import type { PageData } from './$types';
+
+  let { data }: { data: PageData } = $props();
+  const articles = $derived(data.articles);
 
   let query = $state('');
   let selectedCategory = $state<ArticleCategory | 'all'>('all');
+
+  /** Only categories that appear on published articles (order from ARTICLE_CATEGORIES). */
+  const availableCategories = $derived(
+    ARTICLE_CATEGORIES.filter((cat) => articles.some((a) => a.category === cat))
+  );
+
+  $effect(() => {
+    if (selectedCategory !== 'all' && !availableCategories.includes(selectedCategory)) {
+      selectedCategory = 'all';
+    }
+  });
 
   function clearFilters() {
     query = '';
@@ -14,7 +29,7 @@
 
   const filtered = $derived.by(() => {
     const q = normText(query.trim());
-    const list = ARTICLES.filter((a) => {
+    const list = articles.filter((a) => {
       if (selectedCategory !== 'all' && a.category !== selectedCategory) return false;
       if (q) {
         const authors = a.authorIds.map((id) => memberById(id).name).join(' ');
@@ -68,7 +83,7 @@
           >
             ทั้งหมด
           </button>
-          {#each ARTICLE_CATEGORIES as cat (cat)}
+          {#each availableCategories as cat (cat)}
             {@const pressed = selectedCategory === cat}
             <button
               type="button"
@@ -82,7 +97,7 @@
         </div>
       </div>
       <p class="t-micro" aria-live="polite">
-        แสดง {filtered.length} จาก {ARTICLES.length} บทความ
+        แสดง {filtered.length} จาก {articles.length} บทความ
       </p>
     </div>
 

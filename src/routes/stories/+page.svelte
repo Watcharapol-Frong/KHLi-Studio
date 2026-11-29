@@ -10,6 +10,17 @@
   let query = $state('');
   let selectedCategory = $state<StoryCategory | 'all'>('all');
 
+  /** Only categories that appear on published stories (order from STORY_CATEGORIES). */
+  const availableCategories = $derived(
+    STORY_CATEGORIES.filter((cat) => STORIES.some((s) => s.category === cat))
+  );
+
+  $effect(() => {
+    if (selectedCategory !== 'all' && !availableCategories.includes(selectedCategory)) {
+      selectedCategory = 'all';
+    }
+  });
+
   let phases = $state<Record<string, number>>(
     Object.fromEntries(STORIES.map((s) => [s.id, 0]))
   );
@@ -85,7 +96,7 @@
           >
             ทั้งหมด
           </button>
-          {#each STORY_CATEGORIES as cat (cat)}
+          {#each availableCategories as cat (cat)}
             {@const pressed = selectedCategory === cat}
             <button
               type="button"

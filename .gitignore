@@ -7,3 +7,7 @@ build
 .env
 .env.*
 !.env.example
+.wrangler
+.dev.vars
+.seed-articles.sql
+worker-configuration.d.ts

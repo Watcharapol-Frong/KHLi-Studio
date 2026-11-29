@@ -59,6 +59,10 @@ export interface Article {
   sections: ArticleSection[];
 }
 
+/**
+ * Seed / local fallback when D1 is unavailable (plain `vite dev`).
+ * Production reads published rows from Cloudflare D1 via `$lib/server/articles`.
+ */
 export const ARTICLES: Article[] = [
   {
     slug: 'why-open-data-fails-in-pdfs',

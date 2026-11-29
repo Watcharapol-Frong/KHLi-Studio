@@ -9,24 +9,30 @@ The published work is a static site: interactive scrollytelling stories, editori
 - [SvelteKit 2](https://kit.svelte.dev/) and [Svelte 5](https://svelte.dev/)
 - TypeScript
 - [D3](https://d3js.org/) for the story charts
-- [`@sveltejs/adapter-static`](https://svelte.dev/docs/kit/adapter-static) — `npm run build` writes the site to `build/`
+- [`@sveltejs/adapter-cloudflare`](https://svelte.dev/docs/kit/adapter-cloudflare) — Workers/Pages SSR
+- **Articles CMS:** Cloudflare D1 + R2 + `/admin` (Cloudflare Access in production)
+- **Stories:** still code in the repo (scrollytelling)
 
 ## Local development
 
 ```bash
 npm install
+cp .env.example .env   # set ADMIN_DEV_BYPASS=true for local /admin
 npm run dev
 ```
 
-The dev server listens on `http://localhost:3000`.
+The dev server listens on `http://localhost:3000`. Without D1 bindings, public article pages fall back to the seed in `src/lib/data/articles.ts`.
 
 ```bash
-npm run check    # svelte-check
-npm run build    # static output in build/
-npm run preview  # serve build/ on port 3000
+npm run check              # svelte-check
+npm run build              # Cloudflare adapter output in .svelte-kit/cloudflare
+npm run db:migrate:local   # apply D1 migrations locally
+npm run db:seed:local      # seed the PDF article into local D1
+npm run preview:cf         # build + wrangler pages dev with bindings
+npm run deploy             # build + wrangler pages deploy
 ```
 
-Copy `.env.example` to `.env` when you need a canonical URL, a pre-launch noindex switch, or analytics. Every variable there is optional. With them unset, the site still builds and analytics stays off.
+Copy `.env.example` to `.env` when you need a canonical URL, a pre-launch noindex switch, analytics, or local admin bypass.
 
 ## Content
 
@@ -34,12 +40,14 @@ Copy `.env.example` to `.env` when you need a canonical URL, a pre-launch noinde
 | --- | --- |
 | `src/lib/data/site.ts` | Name, navigation, KHLi pillars, team, about copy, brand colors |
 | `src/lib/data/stories.ts` | Scrollytelling stories (`/stories`, `/stories/[slug]`) |
-| `src/lib/data/articles.ts` | Editorial articles (`/articles`, `/articles/[slug]`). Required shape: cover, takeaways, infographics, sources, ≥2 sections. Cite with `[n]`. See `.cursor/rules/articles-structure.mdc`. |
+| `src/lib/data/articles.ts` | Article **types** + seed fallback. Live articles come from D1 via `/admin`. Required shape: cover, takeaways, infographics, sources, ≥2 sections. See `.cursor/rules/articles-structure.mdc`. |
+| `migrations/` | D1 schema for articles + sections |
+| `/admin` | Solo CMS (draft/publish). Protect with Cloudflare Access on `/admin*` and `/api/admin*` |
 | `src/lib/data/visualNotes.ts` | Infographic notes on the home page |
 | `public/infographics/` | Visual-note SVG artwork |
 | `public/team/` | Team photos |
 
-Routes are prerendered (`prerender = true` on the root layout). Story and article slugs come from `entries` in each `[slug]/+page.ts`.
+Stories and static marketing pages can prerender. `/`, `/articles`, `/articles/[slug]`, `/admin`, and `sitemap.xml` are SSR so they read live D1 data.
 
 ## SEO
 
@@ -47,8 +55,8 @@ Routes are prerendered (`prerender = true` on the root layout). Story and articl
 
 | File | Role |
 | --- | --- |
-| `build/robots.txt` | Allows crawling and points at `{PUBLIC_SITE_URL}/sitemap.xml`. With `PUBLIC_NOINDEX=true`, it sends `Disallow: /` instead. |
-| `build/sitemap.xml` | `/`, `/about`, `/articles`, `/articles/[slug]`, `/stories`, `/stories/[slug]` |
+| `/robots.txt` | Allows crawling and points at `{PUBLIC_SITE_URL}/sitemap.xml`. With `PUBLIC_NOINDEX=true`, it sends `Disallow: /` instead. |
+| `/sitemap.xml` | SSR from D1 articles + in-repo stories |
 | `src/lib/components/Seo.svelte` | Per-page title, description, canonical, Open Graph, and Twitter card tags |
 | `public/og/og-default.png` | Default 1200×630 raster share image |
 | `public/favicon.svg` | Crisp KHLi mark, plus PNG and apple-touch fallbacks linked from `src/app.html` |

@@ -16,7 +16,7 @@ export interface VisualNote {
   alt: string;
   sourceNote: string;
   /** Slug of the source article. Required; a missing value is a type error. */
-  article: (typeof ARTICLES)[number]['slug'];
+  article: string;
 }
 
 export function sourceArticle(note: VisualNote): Article {
