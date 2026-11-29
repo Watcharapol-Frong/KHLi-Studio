@@ -39,7 +39,7 @@ export const VISUAL_NOTES: VisualNote[] = [
     image: '/infographics/test-01.jpg',
     alt: 'ภาพทดสอบ: ภาพวาดนามธรรมแนวตั้งโทนสีอ่อน',
     sourceNote: 'Fons Heijnsbroek, Temporary portrait (2007) · CC0',
-    article: 'what-averages-hide'
+    article: 'why-open-data-fails-in-pdfs'
   },
   {
     id: 'vn-02',
