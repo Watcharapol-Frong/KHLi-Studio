@@ -2,6 +2,7 @@
   import '../app.css';
   import { onMount } from 'svelte';
   import { afterNavigate, beforeNavigate } from '$app/navigation';
+  import { page } from '$app/state';
   import Header from '$lib/components/Header.svelte';
   import Footer from '$lib/components/Footer.svelte';
   import WipeCanvas from '$lib/components/WipeCanvas.svelte';
@@ -11,6 +12,7 @@
 
   let { children } = $props();
   let mainEl: HTMLElement | undefined = $state();
+  const isAdmin = $derived(page.url.pathname.startsWith('/admin'));
 
   let cleanupObservers: (() => void) | null = null;
 
@@ -135,7 +137,9 @@
   beforeNavigate((nav) => {
     if (nav.from?.url.pathname !== nav.to?.url.pathname) {
       motionStore.hideTip();
-      motionStore.playWipe();
+      if (!nav.to?.url.pathname.startsWith('/admin')) {
+        motionStore.playWipe();
+      }
     }
   });
 
@@ -154,34 +158,44 @@
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<Header />
+{#if !isAdmin}
+  <Header />
+{/if}
 
-<main id="main" tabindex="-1" bind:this={mainEl}>
+<main id="main" tabindex="-1" bind:this={mainEl} class:admin-main-root={isAdmin}>
   {@render children()}
 </main>
 
-<Footer />
+{#if !isAdmin}
+  <Footer />
 
-<button
-  type="button"
-  class="top-btn t-micro u-anim"
-  class:is-visible={motionStore.showTopBtn}
-  id="top-btn"
-  data-surface={motionStore.bottomSurface}
-  onclick={scrollToTop}
->
-  (Top)
-</button>
+  <button
+    type="button"
+    class="top-btn t-micro u-anim"
+    class:is-visible={motionStore.showTopBtn}
+    id="top-btn"
+    data-surface={motionStore.bottomSurface}
+    onclick={scrollToTop}
+  >
+    (Top)
+  </button>
 
-<div
-  id="tip"
-  role="tooltip"
-  class="t-micro"
-  class:is-visible={motionStore.tipVisible}
-  style="left:{motionStore.tipLeft}px;top:{motionStore.tipTop}px;"
->
-  {motionStore.tipText}
-</div>
+  <div
+    id="tip"
+    role="tooltip"
+    class="t-micro"
+    class:is-visible={motionStore.tipVisible}
+    style="left:{motionStore.tipLeft}px;top:{motionStore.tipTop}px;"
+  >
+    {motionStore.tipText}
+  </div>
 
-<TrailCanvas />
-<WipeCanvas />
+  <TrailCanvas />
+  <WipeCanvas />
+{/if}
+
+<style>
+  :global(main.admin-main-root) {
+    min-height: 100vh;
+  }
+</style>
