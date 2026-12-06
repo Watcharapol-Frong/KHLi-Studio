@@ -37,6 +37,21 @@
   }
 
   let dragOver = $state(false);
+  let broken = $state<Record<string, boolean>>({});
+
+  async function removeItem(item: MediaItem) {
+    const name = item.key.replace(/^articles\//, '');
+    if (!confirm(`ลบไฟล์ ${name} ออกจากคลังถาวร? บทความที่ใช้รูปนี้จะแสดงรูปไม่ได้`)) return;
+    try {
+      const res = await fetch(`/api/admin/media?key=${encodeURIComponent(item.key)}`, { method: 'DELETE' });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(data.error || 'ลบไม่สำเร็จ');
+      items = items.filter((i) => i.key !== item.key);
+      message = 'ลบไฟล์แล้ว';
+    } catch (err) {
+      message = err instanceof Error ? err.message : 'ลบไม่สำเร็จ';
+    }
+  }
   let copied = $state('');
 
   async function copyUrl(url: string) {
@@ -148,16 +163,23 @@
       {#each filtered as item (item.key)}
         <li class="card a-card">
           <a class="thumb" href={item.url} target="_blank" rel="noopener" title="เปิดรูปเต็ม">
-            <img src={item.url} alt="" loading="lazy" />
+            {#if broken[item.key]}
+              <span class="broken">ไฟล์เสีย เปิดเป็นรูปไม่ได้</span>
+            {:else}
+              <img src={item.url} alt="" loading="lazy" onerror={() => (broken[item.key] = true)} />
+            {/if}
           </a>
           <div class="info">
             <span class="key" title={item.key}>{item.key.replace(/^articles\//, '')}</span>
             <span class="dim">
               {formatBytes(item.size)}{#if item.uploaded} · {item.uploaded.slice(0, 10)}{/if}
             </span>
-            <button type="button" class="a-btn is-sm copy" onclick={() => copyUrl(item.url)}>
-              {copied === item.url ? 'คัดลอกแล้ว ✓' : 'คัดลอกลิงก์'}
-            </button>
+            <div class="actions">
+              <button type="button" class="a-btn is-sm" onclick={() => copyUrl(item.url)}>
+                {copied === item.url ? 'คัดลอกแล้ว ✓' : 'คัดลอกลิงก์'}
+              </button>
+              <button type="button" class="a-btn is-sm is-quiet is-danger" onclick={() => removeItem(item)}>ลบ</button>
+            </div>
           </div>
         </li>
       {/each}
@@ -260,9 +282,23 @@
     font-size: 0.75rem;
   }
 
-  .copy {
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
     margin-top: 8px;
-    justify-self: start;
+  }
+
+  .thumb:has(.broken) {
+    display: grid;
+    place-items: center;
+  }
+
+  .broken {
+    padding: 12px;
+    font-size: 0.75rem;
+    color: var(--a-danger);
+    text-align: center;
   }
 
   .skeleton .thumb {

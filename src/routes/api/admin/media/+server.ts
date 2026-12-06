@@ -40,3 +40,19 @@ export const GET: RequestHandler = async ({ platform, url }) => {
 
   return json({ items });
 };
+
+export const DELETE: RequestHandler = async ({ platform, url }) => {
+  const env = getBindings(platform);
+  if (!env?.MEDIA) {
+    return json({ error: 'R2 MEDIA binding unavailable' }, { status: 503 });
+  }
+
+  const key = url.searchParams.get('key') ?? '';
+  // Only files uploaded through the admin live under articles/.
+  if (!key.startsWith('articles/') || key.includes('..')) {
+    return json({ error: 'Invalid key' }, { status: 400 });
+  }
+
+  await env.MEDIA.delete(key);
+  return json({ ok: true });
+};
