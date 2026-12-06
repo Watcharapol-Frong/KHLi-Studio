@@ -8,7 +8,10 @@ type ArticleBindings = {
 declare global {
   namespace App {
     // interface Error {}
-    // interface Locals {}
+    interface Locals {
+      /** Verified Cloudflare Access email; set only on /admin and /api/admin. */
+      adminEmail?: string;
+    }
     // interface PageData {}
     // interface PageState {}
     interface Platform {

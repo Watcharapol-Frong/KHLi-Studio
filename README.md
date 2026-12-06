@@ -42,7 +42,7 @@ Copy `.env.example` to `.env` when you need a canonical URL, a pre-launch noinde
 | `src/lib/data/stories.ts` | Scrollytelling stories (`/stories`, `/stories/[slug]`) |
 | `src/lib/data/articles.ts` | Article **types** + seed fallback. Live articles come from D1 via `/admin`. Required shape: cover, takeaways, infographics, sources, ≥2 sections. See `.cursor/rules/articles-structure.mdc`. |
 | `migrations/` | D1 schema for articles + sections |
-| `/admin` | Solo CMS (draft/publish). Protect with Cloudflare Access on `/admin*` and `/api/admin*` |
+| `/admin` | Solo CMS (draft/publish). Protect with Cloudflare Access on `/admin*` and `/api/admin*`, and set `CF_ACCESS_TEAM_DOMAIN` + `CF_ACCESS_AUD` so the server verifies the Access JWT. Uploads accept JPEG, PNG, GIF, WebP and AVIF only (max 15 MB). |
 | `src/lib/data/visualNotes.ts` | Infographic notes on the home page |
 | `public/infographics/` | Visual-note SVG artwork |
 | `public/team/` | Team photos |

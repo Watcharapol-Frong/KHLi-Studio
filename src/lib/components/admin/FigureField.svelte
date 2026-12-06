@@ -49,7 +49,7 @@
         {uploadingKey === uploadKey ? 'กำลังอัปโหลด…' : 'อัปโหลด'}
         <input
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
           disabled={uploadingKey !== null}
           onchange={(e) => {
             const input = e.currentTarget;

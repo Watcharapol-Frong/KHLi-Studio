@@ -1,12 +1,10 @@
+import { error } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
 
 export const prerender = false;
 
-export const load: LayoutServerLoad = async ({ request }) => {
-  const email =
-    request.headers.get('cf-access-authenticated-user-email') ||
-    request.headers.get('Cf-Access-Authenticated-User-Email') ||
-    'dev@localhost';
-
-  return { adminEmail: email };
+export const load: LayoutServerLoad = async ({ locals }) => {
+  // Set by hooks.server.ts after the Cloudflare Access JWT is verified.
+  if (!locals.adminEmail) error(401, 'Unauthorized');
+  return { adminEmail: locals.adminEmail };
 };
