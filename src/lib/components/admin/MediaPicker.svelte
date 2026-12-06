@@ -85,28 +85,28 @@
     }}
   >
     <div class="picker-bar">
-      <p class="t-micro">เลือกจากคลังรูป</p>
-      <button type="button" class="btn-text t-micro" onclick={close}>(ปิด)</button>
+      <h2 class="picker-title">เลือกจากคลังรูป</h2>
+      <button type="button" class="a-btn is-quiet is-sm is-icon" aria-label="ปิด" onclick={close}>×</button>
     </div>
 
     <label class="search">
-      <span class="t-micro sr-only">ค้นหา</span>
-      <input class="text-input" type="search" placeholder="ค้นหาชื่อไฟล์" bind:value={query} />
+      <span class="sr-only">ค้นหา</span>
+      <input class="a-input" type="search" placeholder="ค้นหาชื่อไฟล์" bind:value={query} />
     </label>
 
     {#if loading}
-      <p class="t-micro">กำลังโหลด…</p>
+      <p class="state">กำลังโหลด…</p>
     {:else if error}
-      <p class="t-micro error">{error}</p>
+      <p class="state error">{error}</p>
     {:else if filtered.length === 0}
-      <p class="t-micro">ไม่พบไฟล์</p>
+      <p class="state">ไม่พบไฟล์</p>
     {:else}
       <ul class="grid">
         {#each filtered as item (item.key)}
           <li>
             <button type="button" class="tile" onclick={() => choose(item.url)}>
               <img src={item.url} alt="" loading="lazy" />
-              <span class="t-micro name">{item.key.replace(/^articles\//, '')}</span>
+              <span class="name">{item.key.replace(/^articles\//, '')}</span>
             </button>
           </li>
         {/each}
@@ -117,16 +117,17 @@
 
 <style>
   .picker-dialog {
-    width: min(720px, calc(100vw - 32px));
-    max-height: min(80vh, 720px);
-    border: 1px solid var(--ink);
-    padding: 16px;
-    background: var(--paper);
-    color: var(--ink);
+    width: min(760px, calc(100vw - 32px));
+    max-height: min(82vh, 760px);
+    border: 1px solid var(--a-line-strong);
+    padding: 18px;
+    background: var(--a-surface);
+    color: var(--a-fg);
+    box-shadow: var(--a-shadow);
   }
 
   .picker-dialog::backdrop {
-    background: color-mix(in srgb, var(--ink) 45%, transparent);
+    background: rgba(7, 18, 20, 0.5);
   }
 
   .picker-bar {
@@ -137,13 +138,20 @@
     margin-bottom: 12px;
   }
 
-  .search {
-    display: block;
-    margin-bottom: 12px;
+  .picker-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
   }
 
-  .search input {
-    width: 100%;
+  .search {
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .state {
+    font-size: 0.875rem;
+    color: var(--a-muted);
+    padding: 24px 0;
   }
 
   .grid {
@@ -151,26 +159,27 @@
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     gap: 10px;
     overflow: auto;
-    max-height: 55vh;
+    max-height: 58vh;
   }
 
   .tile {
     display: grid;
     gap: 6px;
     width: 100%;
-    padding: 0;
-    border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-    background: transparent;
+    padding: 0 0 6px;
+    border: 1px solid var(--a-line);
+    background: var(--a-bg);
     color: inherit;
     cursor: pointer;
     text-align: left;
   }
 
-  .tile:hover {
-    border-color: var(--ink);
+  .tile:hover,
+  .tile:focus-visible {
+    border-color: var(--a-accent);
   }
 
   .tile img {
@@ -181,15 +190,16 @@
   }
 
   .name {
-    padding: 0 6px 6px;
+    padding: 0 8px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    opacity: 0.7;
+    font-size: 0.75rem;
+    color: var(--a-muted);
   }
 
   .error {
-    color: #b00020;
+    color: var(--a-danger);
   }
 
   .sr-only {

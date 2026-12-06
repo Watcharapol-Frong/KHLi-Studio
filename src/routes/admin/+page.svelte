@@ -1,21 +1,35 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
   import { ARTICLE_CATEGORIES, type ArticleCategory } from '$lib/data/articles';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
 
   type StatusFilter = 'all' | 'published' | 'draft';
+  type SortKey = 'newest' | 'oldest' | 'title';
 
   let query = $state('');
   let statusFilter = $state<StatusFilter>('all');
   let categoryFilter = $state<'all' | ArticleCategory>('all');
+  let sortKey = $state<SortKey>('newest');
+  let searchEl: HTMLInputElement | undefined = $state();
 
-  const publishedCount = $derived(data.articles.filter((a) => a.status === 'published').length);
-  const draftCount = $derived(data.articles.filter((a) => a.status === 'draft').length);
+  const counts = $derived({
+    all: data.articles.length,
+    published: data.articles.filter((a) => a.status === 'published').length,
+    draft: data.articles.filter((a) => a.status === 'draft').length
+  });
+
+  const statusTabs: { id: StatusFilter; label: string }[] = [
+    { id: 'all', label: 'ทั้งหมด' },
+    { id: 'draft', label: 'ฉบับร่าง' },
+    { id: 'published', label: 'เผยแพร่แล้ว' }
+  ];
 
   const filtered = $derived.by(() => {
     const q = query.trim().toLowerCase();
-    return data.articles.filter((article) => {
+    const list = data.articles.filter((article) => {
       if (statusFilter !== 'all' && article.status !== statusFilter) return false;
       if (categoryFilter !== 'all' && article.category !== categoryFilter) return false;
       if (!q) return true;
@@ -25,193 +39,336 @@
         article.subtitle?.toLowerCase().includes(q)
       );
     });
+    const byDate = (a: string, b: string) => (a || '').localeCompare(b || '');
+    if (sortKey === 'title') return [...list].sort((a, b) => a.title.localeCompare(b.title, 'th'));
+    if (sortKey === 'oldest') return [...list].sort((a, b) => byDate(a.publishedAt, b.publishedAt));
+    return [...list].sort((a, b) => byDate(b.publishedAt, a.publishedAt));
+  });
+
+  const hasFilters = $derived(query.trim() !== '' || statusFilter !== 'all' || categoryFilter !== 'all');
+
+  function clearFilters() {
+    query = '';
+    statusFilter = 'all';
+    categoryFilter = 'all';
+  }
+
+  const thaiDate = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+  function formatDate(iso: string) {
+    if (!iso) return 'ยังไม่ระบุวัน';
+    const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
+    return Number.isNaN(d.getTime()) ? iso : thaiDate.format(d);
+  }
+
+  function isTyping(target: EventTarget | null) {
+    const el = target as HTMLElement | null;
+    return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+  }
+
+  onMount(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '/' && !isTyping(e.target)) {
+        e.preventDefault();
+        searchEl?.focus();
+      } else if (e.key.toLowerCase() === 'n' && !isTyping(e.target)) {
+        e.preventDefault();
+        void goto('/admin/articles/new');
+      } else if (e.key === 'Escape' && e.target === searchEl) {
+        query = '';
+        searchEl?.blur();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   });
 </script>
 
-<section class="admin-list-page">
-  <div class="admin-head">
+<section class="page">
+  <header class="head">
     <div>
-      <h1 class="t-h2">Articles</h1>
-      <p class="t-micro meta">
-        {data.articles.length} บท · published {publishedCount} · draft {draftCount}
-        {#if filtered.length !== data.articles.length}
-          · แสดง {filtered.length}
-        {/if}
+      <h1>บทความ</h1>
+      <p class="a-mute sub">
+        เผยแพร่แล้ว {counts.published} · ฉบับร่าง {counts.draft}
       </p>
     </div>
-    <a class="btn-text t-small create" href="/admin/articles/new">(+ สร้างบทความ)</a>
-  </div>
+    <p class="shortcuts a-mute" aria-hidden="true">
+      <span><kbd class="a-kbd">/</kbd> ค้นหา</span>
+      <span><kbd class="a-kbd">N</kbd> เขียนใหม่</span>
+    </p>
+  </header>
 
-  <div class="filters">
-    <label class="search">
-      <span class="t-micro sr-only">ค้นหา</span>
-      <input
-        class="text-input"
-        type="search"
-        placeholder="ค้นหา title / slug"
-        bind:value={query}
-      />
-    </label>
-
-    <div class="chip-row" role="group" aria-label="สถานะ">
-      {#each [
-        { id: 'all', label: 'ทั้งหมด' },
-        { id: 'published', label: 'published' },
-        { id: 'draft', label: 'draft' }
-      ] as chip}
+  <div class="toolbar">
+    <div class="seg" role="tablist" aria-label="กรองตามสถานะ">
+      {#each statusTabs as tab}
         <button
           type="button"
-          class="filter-chip t-micro"
-          class:is-active={statusFilter === chip.id}
-          onclick={() => {
-            statusFilter = chip.id as StatusFilter;
-          }}
+          role="tab"
+          class="seg-item"
+          aria-selected={statusFilter === tab.id}
+          onclick={() => (statusFilter = tab.id)}
         >
-          {chip.label}
+          {tab.label}
+          <span class="seg-count">{counts[tab.id]}</span>
         </button>
       {/each}
     </div>
 
-    <label class="category">
-      <span class="t-micro">หมวด</span>
-      <select class="text-input" bind:value={categoryFilter}>
-        <option value="all">ทั้งหมด</option>
-        {#each ARTICLE_CATEGORIES as cat}
-          <option value={cat}>{cat}</option>
-        {/each}
-      </select>
-    </label>
+    <div class="tools">
+      <label class="search">
+        <span class="sr-only">ค้นหาบทความ</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2l3.3 3.3" /></svg>
+        <input
+          class="a-input"
+          type="search"
+          placeholder="ค้นหาชื่อเรื่อง คำโปรย หรือ slug"
+          bind:value={query}
+          bind:this={searchEl}
+        />
+      </label>
+      <label>
+        <span class="sr-only">หมวด</span>
+        <select class="a-input" bind:value={categoryFilter}>
+          <option value="all">ทุกหมวด</option>
+          {#each ARTICLE_CATEGORIES as cat}
+            <option value={cat}>{cat}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        <span class="sr-only">เรียงตาม</span>
+        <select class="a-input" bind:value={sortKey}>
+          <option value="newest">ใหม่สุดก่อน</option>
+          <option value="oldest">เก่าสุดก่อน</option>
+          <option value="title">ตามชื่อ ก–ฮ</option>
+        </select>
+      </label>
+    </div>
   </div>
 
   {#if data.articles.length === 0}
-    <div class="empty">
-      <p class="t-body">ยังไม่มีบทความใน D1</p>
-      <p class="t-micro meta">กดสร้างบทความ หรือรัน `npm run db:seed:local`</p>
+    <div class="empty a-card">
+      <p class="empty-title">ยังไม่มีบทความ</p>
+      <p class="a-mute">เริ่มเขียนเรื่องแรกได้เลย</p>
+      <a class="a-btn is-primary" href="/admin/articles/new">เขียนบทความใหม่</a>
     </div>
   {:else if filtered.length === 0}
-    <div class="empty">
-      <p class="t-body">ไม่พบบทความตามตัวกรอง</p>
-      <p class="t-micro meta">ลองเปลี่ยนคำค้นหรือสถานะ</p>
+    <div class="empty a-card">
+      <p class="empty-title">ไม่พบบทความที่ตรงกัน</p>
+      <p class="a-mute">ลองเปลี่ยนคำค้นหรือตัวกรอง</p>
+      <button type="button" class="a-btn" onclick={clearFilters}>ล้างตัวกรอง</button>
     </div>
   {:else}
-    <ul class="admin-list">
+    <ul class="list a-card">
       {#each filtered as article (article.id)}
         <li>
-          <a href="/admin/articles/{article.id}">
+          <a class="row" href="/admin/articles/{article.id}">
             <div class="thumb" aria-hidden="true">
               {#if article.coverImage}
                 <img src={article.coverImage} alt="" loading="lazy" />
+              {:else}
+                <span>ไม่มีปก</span>
               {/if}
             </div>
-            <div class="row-body">
-              <div class="row-main">
-                <span class="t-small title">{article.title}</span>
-                <span class="t-micro badge" data-status={article.status}>{article.status}</span>
-              </div>
-              <span class="t-micro meta">
-                {article.publishedAt || 'no date'} · /{article.slug} · {article.category}
+            <div class="body">
+              <span class="title">{article.title || 'ไม่มีชื่อเรื่อง'}</span>
+              {#if article.subtitle}
+                <span class="deck">{article.subtitle}</span>
+              {/if}
+              <span class="meta">
+                <span>{article.category}</span>
+                <span aria-hidden="true">·</span>
+                <span>{formatDate(article.publishedAt)}</span>
                 {#if article.featured}
-                  · featured
+                  <span aria-hidden="true">·</span>
+                  <span class="featured">★ แนะนำ</span>
                 {/if}
               </span>
             </div>
+            <span class="a-status" data-status={article.status}>
+              {article.status === 'published' ? 'เผยแพร่แล้ว' : 'ฉบับร่าง'}
+            </span>
           </a>
         </li>
       {/each}
     </ul>
+    {#if hasFilters}
+      <p class="a-mute foot">
+        แสดง {filtered.length} จาก {counts.all} บทความ ·
+        <button type="button" class="link" onclick={clearFilters}>ล้างตัวกรอง</button>
+      </p>
+    {/if}
   {/if}
 </section>
 
 <style>
-  .admin-list-page {
+  .page {
     display: grid;
     gap: 20px;
-    max-width: 920px;
-    padding-top: 24px;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 36px clamp(16px, 4vw, 48px) 80px;
   }
 
-  .admin-head {
+  .head {
     display: flex;
-    align-items: flex-start;
     justify-content: space-between;
+    align-items: flex-end;
     gap: 16px;
   }
 
-  .create {
-    flex-shrink: 0;
-    margin-top: 4px;
+  h1 {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+    font-weight: 600;
+    line-height: 1.4;
   }
 
-  .filters {
-    display: grid;
-    gap: 12px;
-    padding-bottom: 4px;
-    border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  .sub {
+    margin-top: 2px;
+    font-size: 0.875rem;
   }
 
-  .search input {
-    width: 100%;
-  }
-
-  .chip-row {
+  .shortcuts {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .filter-chip {
-    appearance: none;
-    background: transparent;
-    border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-    color: inherit;
-    padding: 5px 10px;
-    cursor: pointer;
-    opacity: 0.65;
-  }
-
-  .filter-chip.is-active {
-    opacity: 1;
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-  }
-
-  .category {
-    display: grid;
-    gap: 6px;
-    max-width: 280px;
-  }
-
-  .admin-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 0;
-  }
-
-  .admin-list a {
-    display: grid;
-    grid-template-columns: 72px 1fr;
     gap: 14px;
-    padding: 14px 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-    text-decoration: none;
-    color: inherit;
+    font-size: 0.8125rem;
+  }
+
+  .shortcuts span {
+    display: inline-flex;
+    gap: 6px;
     align-items: center;
   }
 
-  .admin-list a:hover .title {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+    background: var(--a-sunken);
+    border: 1px solid var(--a-line);
+  }
+
+  .seg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--a-muted);
+  }
+
+  .seg-item:hover {
+    color: var(--a-fg);
+  }
+
+  .seg-item[aria-selected='true'] {
+    background: var(--a-surface);
+    color: var(--a-fg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  .seg-count {
+    min-width: 20px;
+    padding: 1px 6px;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    background: var(--a-line);
+    text-align: center;
+  }
+
+  .seg-item[aria-selected='true'] .seg-count {
+    background: var(--a-accent-soft);
+    color: var(--a-accent-text);
+  }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .tools select {
+    width: auto;
+  }
+
+  .search {
+    position: relative;
+    display: block;
+  }
+
+  .search svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translateY(-50%);
+    fill: none;
+    stroke: var(--a-faint);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  .search input {
+    width: min(300px, 70vw);
+    padding-left: 34px;
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .list li + li {
+    border-top: 1px solid var(--a-line);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 18px 14px 14px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.12s ease;
+  }
+
+  .row:hover {
+    background: var(--a-hover);
+  }
+
+  .row:hover .title {
+    color: var(--a-accent-text);
+  }
+
+  .row:focus-visible {
+    outline-offset: -2px;
   }
 
   .thumb {
-    width: 72px;
-    aspect-ratio: 4 / 3;
-    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    width: 96px;
+    aspect-ratio: 16 / 10;
+    background: var(--a-sunken);
+    border: 1px solid var(--a-line);
+    display: grid;
+    place-items: center;
     overflow: hidden;
+    font-size: 0.6875rem;
+    color: var(--a-faint);
   }
 
   .thumb img {
@@ -221,63 +378,126 @@
     display: block;
   }
 
-  .row-body {
+  .body {
     display: grid;
-    gap: 6px;
+    gap: 3px;
     min-width: 0;
   }
 
-  .row-main {
-    display: flex;
-    gap: 12px;
-    align-items: baseline;
-    justify-content: space-between;
-  }
-
   .title {
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    transition: color 0.12s ease;
   }
 
-  .badge {
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 2px 8px;
-    border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
-    flex-shrink: 0;
-  }
-
-  .badge[data-status='published'] {
-    border-color: color-mix(in srgb, var(--green, #2ba676) 70%, var(--ink));
+  .deck {
+    font-size: 0.875rem;
+    color: var(--a-muted);
+    line-height: 1.5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .meta {
-    opacity: 0.65;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: var(--a-faint);
+  }
+
+  .featured {
+    color: var(--a-accent-text);
   }
 
   .empty {
     display: grid;
-    gap: 8px;
-    padding: 32px 0;
+    justify-items: center;
+    gap: 6px;
+    padding: 56px 24px;
+    text-align: center;
   }
 
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
+  .empty-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
   }
 
-  @media (max-width: 560px) {
-    .admin-list a {
-      grid-template-columns: 56px 1fr;
-      gap: 10px;
+  .empty .a-btn {
+    margin-top: 12px;
+  }
+
+  .foot {
+    font-size: 0.8125rem;
+  }
+
+  .link {
+    color: var(--a-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: inherit;
+  }
+
+  @media (max-width: 720px) {
+    .page {
+      padding-top: 24px;
     }
+
+    .shortcuts {
+      display: none;
+    }
+
+    .toolbar,
+    .tools {
+      width: 100%;
+    }
+
+    .seg {
+      width: 100%;
+    }
+
+    .seg-item {
+      flex: 1;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 4px;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+
+    .search {
+      flex: 1 1 100%;
+    }
+
+    .search input {
+      width: 100%;
+    }
+
+    .tools label:not(.search) {
+      flex: 1;
+    }
+
+    .tools select {
+      width: 100%;
+    }
+
+    .row {
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px;
+    }
+
     .thumb {
-      width: 56px;
+      width: 64px;
+      grid-row: span 2;
+      align-self: start;
+    }
+
+    .a-status {
+      justify-self: start;
+      grid-column: 2;
     }
   }
 </style>

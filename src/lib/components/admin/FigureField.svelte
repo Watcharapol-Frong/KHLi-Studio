@@ -9,6 +9,7 @@
     onUpload,
     onChange,
     compact = false,
+    stacked = false,
     showCaption = true
   }: {
     figure: ArticleFigure;
@@ -17,150 +18,172 @@
     onUpload: (key: string, file: File | undefined, apply: (url: string) => void) => Promise<void>;
     onChange?: () => void;
     compact?: boolean;
+    stacked?: boolean;
     showCaption?: boolean;
   } = $props();
 
   let pickerOpen = $state(false);
+  let dragOver = $state(false);
 
   function touch() {
     onChange?.();
   }
+
+  function apply(url: string) {
+    figure.src = url;
+    touch();
+  }
 </script>
 
-<div class="media-row" class:compact>
-  <div class="media-preview" class:sm={compact}>
-    {#if figure.src}
+<div class="fig" class:compact class:stacked>
+  <div
+    class="preview"
+    class:is-drag={dragOver}
+    role="group"
+    aria-label="รูป"
+    ondragover={(e) => {
+      e.preventDefault();
+      dragOver = true;
+    }}
+    ondragleave={() => (dragOver = false)}
+    ondrop={(e) => {
+      e.preventDefault();
+      dragOver = false;
+      const file = e.dataTransfer?.files?.[0];
+      if (file && file.type.startsWith('image/')) void onUpload(uploadKey, file, apply);
+    }}
+  >
+    {#if uploadingKey === uploadKey}
+      <span class="hint">กำลังอัปโหลด…</span>
+    {:else if figure.src}
       <img src={figure.src} alt="" />
     {:else}
-      <span class="t-micro">ยังไม่มีรูป</span>
+      <span class="hint">ลากรูปมาวาง</span>
     {/if}
   </div>
-  <div class="media-fields">
-    <label>
-      <span class="t-micro">URL รูป</span>
-      <input
-        class="text-input"
-        bind:value={figure.src}
-        oninput={touch}
-      />
-    </label>
-    <div class="file-row">
-      <label class="file-btn ghost t-micro">
-        {uploadingKey === uploadKey ? 'กำลังอัปโหลด…' : 'อัปโหลด'}
+
+  <div class="fields">
+    <div class="btns">
+      <label class="a-btn is-sm a-file">
+        {figure.src ? 'เปลี่ยนรูป' : 'อัปโหลด'}
         <input
           type="file"
           accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
           disabled={uploadingKey !== null}
           onchange={(e) => {
             const input = e.currentTarget;
-            void onUpload(uploadKey, input.files?.[0], (url) => {
-              figure.src = url;
-              touch();
-            }).finally(() => {
+            void onUpload(uploadKey, input.files?.[0], apply).finally(() => {
               input.value = '';
             });
           }}
         />
       </label>
-      <button type="button" class="ghost t-micro" onclick={() => (pickerOpen = true)}>
-        จากคลัง
-      </button>
+      <button type="button" class="a-btn is-sm" onclick={() => (pickerOpen = true)}>เลือกจากคลัง</button>
     </div>
-    <label>
-      <span class="t-micro">คำอธิบายภาพ</span>
-      <input class="text-input" bind:value={figure.alt} oninput={touch} />
-    </label>
+    <input
+      class="a-input"
+      bind:value={figure.alt}
+      oninput={touch}
+      placeholder="คำอธิบายภาพ (alt)"
+      aria-label="คำอธิบายภาพ"
+    />
     {#if showCaption}
-      <label>
-        <span class="t-micro">คำบรรยาย</span>
-        <input class="text-input" bind:value={figure.caption} oninput={touch} />
-      </label>
+      <input
+        class="a-input"
+        bind:value={figure.caption}
+        oninput={touch}
+        placeholder="คำบรรยายใต้ภาพ (ไม่บังคับ)"
+        aria-label="คำบรรยายใต้ภาพ"
+      />
     {/if}
+    <details class="url">
+      <summary>วาง URL รูปเอง</summary>
+      <input class="a-input" bind:value={figure.src} oninput={touch} placeholder="https://…" aria-label="URL รูป" />
+    </details>
   </div>
 </div>
 
-<MediaPicker
-  bind:open={pickerOpen}
-  onSelect={(url) => {
-    figure.src = url;
-    touch();
-  }}
-/>
+<MediaPicker bind:open={pickerOpen} onSelect={apply} />
 
 <style>
-  .media-row {
+  .fig {
     display: grid;
-    grid-template-columns: 160px 1fr;
+    grid-template-columns: 180px minmax(0, 1fr);
     gap: 14px;
     align-items: start;
   }
 
-  .media-row.compact {
-    grid-template-columns: 120px 1fr;
+  .fig.compact {
+    grid-template-columns: 132px minmax(0, 1fr);
   }
 
-  .media-preview {
-    aspect-ratio: 4 / 3;
-    border: 1px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+  .fig.stacked {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .preview {
     display: grid;
     place-items: center;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
-    background: color-mix(in srgb, var(--ink) 3%, transparent);
+    border: 1.5px dashed var(--a-line-strong);
+    background: var(--a-sunken);
+    transition: border-color 0.12s ease, background-color 0.12s ease;
   }
 
-  .media-preview.sm {
-    aspect-ratio: 1;
+  .stacked .preview {
+    aspect-ratio: 16 / 10;
   }
 
-  .media-preview img {
+  .preview.is-drag {
+    border-color: var(--a-accent);
+    background: var(--a-accent-soft);
+  }
+
+  .preview img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
   }
 
-  .media-fields {
-    display: grid;
-    gap: 10px;
+  .hint {
+    font-size: 0.8125rem;
+    color: var(--a-faint);
   }
 
-  label {
+  .fields {
     display: grid;
+    gap: 8px;
+  }
+
+  .btns {
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px;
   }
 
-  .file-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-  }
-
-  .ghost {
-    appearance: none;
-    border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
-    background: transparent;
-    color: inherit;
+  .fields .a-input {
+    min-height: 36px;
     padding: 6px 10px;
-    cursor: pointer;
-    line-height: 1.2;
+    font-size: 0.875rem;
   }
 
-  .file-btn {
-    position: relative;
-    overflow: hidden;
+  .url summary {
+    font-size: 0.75rem;
+    color: var(--a-faint);
     cursor: pointer;
+    width: fit-content;
   }
 
-  .file-btn input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
+  .url[open] summary {
+    margin-bottom: 6px;
   }
 
-  @media (max-width: 720px) {
-    .media-row,
-    .media-row.compact {
+  @media (max-width: 640px) {
+    .fig,
+    .fig.compact {
       grid-template-columns: 1fr;
     }
   }

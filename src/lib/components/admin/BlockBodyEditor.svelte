@@ -2,6 +2,7 @@
   import type { ArticleSection } from '$lib/data/articles';
   import FigureField from './FigureField.svelte';
   import {
+    BLOCK_LABELS,
     SLASH_ITEMS,
     type Block,
     type BlockType,
@@ -26,6 +27,7 @@
   let focusedId = $state<string | null>(initialBlocks[0]?.id ?? null);
   let slashFor = $state<string | null>(null);
   let slashQuery = $state('');
+  let slashIndex = $state(0);
   let hoverId = $state<string | null>(null);
 
   const fieldEls = new Map<string, HTMLTextAreaElement | HTMLInputElement>();
@@ -115,8 +117,10 @@
     if (block.type === 'figure') return;
 
     if (value.startsWith('/') && value.indexOf('\n') === -1) {
+      if (slashFor !== id) slashIndex = 0;
       slashFor = id;
       slashQuery = value.slice(1);
+      slashIndex = Math.min(slashIndex, Math.max(0, slashFiltered.length - 1));
     } else if (slashFor === id) {
       slashFor = null;
       slashQuery = '';
@@ -139,13 +143,16 @@
         slashQuery = '';
         return;
       }
-      if (event.key === 'Enter' && slashFiltered[0]) {
+      const pick = slashFiltered[slashIndex] ?? slashFiltered[0];
+      if ((event.key === 'Enter' || event.key === 'Tab') && pick) {
         event.preventDefault();
-        replaceBlock(id, slashFiltered[0].type);
+        replaceBlock(id, pick.type);
         return;
       }
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
+        const n = slashFiltered.length || 1;
+        slashIndex = (slashIndex + (event.key === 'ArrowDown' ? 1 : -1) + n) % n;
         return;
       }
     }
@@ -193,9 +200,9 @@
   }
 
   function placeholderFor(type: BlockType): string {
-    if (type === 'heading') return 'หัวข้อ หรือพิมพ์ /';
-    if (type === 'callout') return 'Callout หรือพิมพ์ /';
-    return 'พิมพ์ข้อความ หรือ / เพื่อเลือกบล็อก';
+    if (type === 'heading') return 'หัวข้อ';
+    if (type === 'callout') return 'ข้อความเน้น';
+    return 'เขียนต่อ… หรือพิมพ์ / เพื่อเลือกชนิดบล็อก';
   }
 
   function onFigureChange() {
@@ -205,75 +212,48 @@
 </script>
 
 <div class="doc">
-  <p class="t-micro hint">
-    พิมพ์ <kbd>/</kbd> เพื่อเพิ่มบล็อก · Enter ขึ้นบล็อกใหม่ · Backspace บนช่องว่างเพื่อลบ
-  </p>
-
-  <div class="blocks" role="list">
+  <div class="blocks" role="list" aria-label="เนื้อหาบทความ">
     {#each blocks as block, i (block.id)}
       <div
         class="row"
         class:is-focused={focusedId === block.id}
         class:is-hover={hoverId === block.id}
+        data-type={block.type}
         role="listitem"
         onmouseenter={() => (hoverId = block.id)}
         onmouseleave={() => {
           if (hoverId === block.id) hoverId = null;
         }}
       >
-        <div class="gutter" aria-hidden={focusedId !== block.id && hoverId !== block.id}>
-          <button
-            type="button"
-            class="gutter-btn"
-            title="เพิ่มบล็อกด้านล่าง"
-            onclick={() => insertAfter(block.id, 'paragraph')}
-          >
-            +
-          </button>
-          <button
-            type="button"
-            class="gutter-btn"
-            title="เลื่อนขึ้น"
-            disabled={i === 0}
-            onclick={() => moveBlock(block.id, -1)}
-          >
-            ↑
-          </button>
-          <button
-            type="button"
-            class="gutter-btn"
-            title="เลื่อนลง"
-            disabled={i === blocks.length - 1}
-            onclick={() => moveBlock(block.id, 1)}
-          >
-            ↓
-          </button>
+        <div class="gutter">
+          <span class="type-tag">{BLOCK_LABELS[block.type]}</span>
+          <div class="gutter-btns">
+            <button type="button" class="g-btn" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น" disabled={i === 0} onclick={() => moveBlock(block.id, -1)}>↑</button>
+            <button type="button" class="g-btn" title="เลื่อนลง" aria-label="เลื่อนลง" disabled={i === blocks.length - 1} onclick={() => moveBlock(block.id, 1)}>↓</button>
+            <button type="button" class="g-btn danger" title="ลบบล็อก" aria-label="ลบบล็อก" onclick={() => removeBlock(block.id)}>×</button>
+          </div>
         </div>
 
-        <div class="block" data-type={block.type}>
-          <span class="type-tag t-micro">{block.type}</span>
-
+        <div class="block">
           {#if block.type === 'figure'}
             {#if focusedId === block.id}
-              <FigureField
-                bind:figure={block.figure}
-                uploadKey={`block-figure-${block.id}`}
-                {uploadingKey}
-                onUpload={onUpload}
-                onChange={onFigureChange}
-                compact
-              />
+              <div class="figure-edit">
+                <FigureField
+                  bind:figure={block.figure}
+                  uploadKey={`block-figure-${block.id}`}
+                  {uploadingKey}
+                  {onUpload}
+                  onChange={onFigureChange}
+                  compact
+                />
+              </div>
             {:else}
-              <button
-                type="button"
-                class="figure-peek"
-                onclick={() => focusBlock(block.id)}
-              >
+              <button type="button" class="figure-peek" onclick={() => focusBlock(block.id)}>
                 {#if block.figure.src}
                   <img src={block.figure.src} alt="" />
-                  <span class="t-micro mute">{block.figure.caption || block.figure.alt || 'รูปประกอบ'}</span>
+                  <span class="cap">{block.figure.caption || block.figure.alt || 'รูปประกอบ'}</span>
                 {:else}
-                  <span class="t-micro mute">คลิกเพื่อใส่รูป</span>
+                  <span class="cap">คลิกเพื่อใส่รูปประกอบ</span>
                 {/if}
               </button>
             {/if}
@@ -282,6 +262,7 @@
               class="field heading"
               value={block.text}
               placeholder={placeholderFor('heading')}
+              aria-label="หัวข้อ"
               use:fieldAction={block.id}
               onfocus={() => (focusedId = block.id)}
               oninput={(e) => onTextInput(block.id, e.currentTarget.value)}
@@ -294,6 +275,7 @@
               rows="1"
               value={block.text}
               placeholder={placeholderFor(block.type)}
+              aria-label={BLOCK_LABELS[block.type]}
               use:fieldAction={block.id}
               onfocus={() => (focusedId = block.id)}
               oninput={(e) => {
@@ -306,61 +288,50 @@
 
           {#if slashFor === block.id && slashFiltered.length}
             <div class="slash" role="listbox" aria-label="เลือกชนิดบล็อก">
-              {#each slashFiltered as item}
+              {#each slashFiltered as item, si}
                 <button
                   type="button"
                   class="slash-item"
+                  class:is-active={si === slashIndex}
                   role="option"
-                  aria-selected="false"
+                  aria-selected={si === slashIndex}
+                  onmouseenter={() => (slashIndex = si)}
+                  onmousedown={(e) => e.preventDefault()}
                   onclick={() => replaceBlock(block.id, item.type)}
                 >
-                  <span class="t-small">{item.label}</span>
-                  <span class="t-micro mute">{item.hint}</span>
+                  <span class="s-label">{item.label}</span>
+                  <span class="s-hint">{item.hint}</span>
                 </button>
               {/each}
+              <p class="slash-foot">↑↓ เลือก · Enter ใช้ · Esc ปิด</p>
             </div>
           {/if}
         </div>
-
-        <button
-          type="button"
-          class="delete t-micro"
-          title="ลบบล็อก"
-          onclick={() => removeBlock(block.id)}
-        >
-          ×
-        </button>
       </div>
     {/each}
   </div>
 
-  <button
-    type="button"
-    class="add-end t-micro"
-    onclick={() => {
-      const id = insertAt(blocks.length, 'paragraph');
-      focusBlock(id);
-    }}
-  >
-    + บล็อกใหม่
-  </button>
+  <div class="add-row">
+    {#each SLASH_ITEMS as item}
+      <button
+        type="button"
+        class="a-btn is-quiet is-sm"
+        onclick={() => {
+          const id = insertAt(blocks.length, item.type);
+          focusBlock(id);
+        }}
+      >
+        ＋ {item.label}
+      </button>
+    {/each}
+  </div>
+  <p class="hint">พิมพ์ <kbd class="a-kbd">/</kbd> ที่ต้นบรรทัดเพื่อเปลี่ยนชนิดบล็อก · <kbd class="a-kbd">Enter</kbd> ขึ้นย่อหน้าใหม่ · <kbd class="a-kbd">Shift</kbd>+<kbd class="a-kbd">Enter</kbd> ขึ้นบรรทัดในย่อหน้าเดียวกัน</p>
 </div>
 
 <style>
   .doc {
     display: grid;
-    gap: 12px;
-  }
-
-  .hint {
-    opacity: 0.55;
-  }
-
-  kbd {
-    font: inherit;
-    padding: 0 4px;
-    border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
-    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    gap: 8px;
   }
 
   .blocks {
@@ -370,149 +341,124 @@
 
   .row {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1fr) 28px;
-    gap: 4px;
+    grid-template-columns: 76px minmax(0, 1fr);
     align-items: start;
-    padding: 2px 0;
+  }
+
+  .row[data-type='heading'] {
+    margin-top: 24px;
+  }
+
+  .row[data-type='heading']:first-child {
+    margin-top: 0;
   }
 
   .gutter {
-    display: flex;
+    display: grid;
+    justify-items: end;
     gap: 2px;
-    justify-content: flex-end;
-    padding-top: 6px;
+    padding: 9px 10px 0 0;
     opacity: 0;
     transition: opacity 0.12s ease;
   }
 
+  .row[data-type='heading'] .gutter {
+    padding-top: 12px;
+  }
+
   .row.is-hover .gutter,
-  .row.is-focused .gutter,
-  .row.is-hover .delete,
-  .row.is-focused .delete {
+  .row.is-focused .gutter {
     opacity: 1;
   }
 
-  .gutter-btn,
-  .delete,
-  .add-end {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    opacity: 0.55;
-    padding: 2px 4px;
+  .type-tag {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--a-faint);
+    white-space: nowrap;
+  }
+
+  .gutter-btns {
+    display: flex;
+    gap: 0;
+  }
+
+  .g-btn {
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    font-size: 0.8125rem;
     line-height: 1;
+    color: var(--a-faint);
   }
 
-  .gutter-btn:hover,
-  .delete:hover,
-  .add-end:hover {
-    opacity: 1;
+  .g-btn:hover:not(:disabled) {
+    color: var(--a-fg);
+    background: var(--a-hover);
   }
 
-  .gutter-btn:disabled {
-    opacity: 0.2;
+  .g-btn.danger:hover {
+    color: var(--a-danger);
+  }
+
+  .g-btn:disabled {
+    opacity: 0.3;
     cursor: default;
-  }
-
-  .delete {
-    opacity: 0;
-    color: #b00020;
-    padding-top: 8px;
   }
 
   .block {
     position: relative;
-    border-radius: 0;
-    padding: 4px 8px 4px 10px;
+    padding: 2px 0 2px 14px;
     border-left: 2px solid transparent;
+    transition: border-color 0.12s ease;
   }
 
   .row.is-focused .block {
-    background: color-mix(in srgb, var(--ink) 3%, transparent);
-    border-left-color: var(--ink);
-  }
-
-  .type-tag {
-    position: absolute;
-    top: 6px;
-    right: 8px;
-    opacity: 0;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    pointer-events: none;
-  }
-
-  .row.is-hover .type-tag,
-  .row.is-focused .type-tag {
-    opacity: 0.35;
+    border-left-color: var(--a-accent);
   }
 
   .field {
+    display: block;
     width: 100%;
     border: 0;
     background: transparent;
-    color: inherit;
+    color: var(--a-fg);
     font: inherit;
-    line-height: 1.55;
+    font-size: 1.125rem;
+    line-height: 1.85;
     resize: none;
     padding: 4px 0;
     outline: none;
     overflow: hidden;
   }
 
+  .field::placeholder {
+    color: var(--a-faint);
+    opacity: 0.6;
+  }
+
+  .row.is-focused .field::placeholder {
+    opacity: 1;
+  }
+
   .field.heading {
-    font-size: 1.2rem;
+    font-size: 1.5rem;
     font-weight: 600;
-    line-height: 1.35;
+    line-height: 1.5;
   }
 
   .field.callout {
-    padding: 10px 12px;
-    background: color-mix(in srgb, var(--ink) 4%, transparent);
-    border-left: 3px solid color-mix(in srgb, var(--ink) 35%, transparent);
+    padding: 12px 16px;
+    background: var(--a-accent-soft);
+    border-left: 3px solid var(--a-accent);
+    font-size: 1.0625rem;
   }
 
-  .slash {
-    position: absolute;
-    left: 8px;
-    top: calc(100% + 4px);
-    z-index: 6;
-    min-width: min(320px, 80vw);
-    display: grid;
-    gap: 2px;
-    padding: 6px;
-    background: var(--paper);
-    border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent);
-  }
-
-  .slash-item {
-    display: grid;
-    gap: 2px;
-    text-align: left;
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    padding: 8px 10px;
-    cursor: pointer;
-  }
-
-  .slash-item:hover {
-    background: color-mix(in srgb, var(--ink) 5%, transparent);
-  }
-
-  .mute {
-    opacity: 0.55;
-  }
-
-  .add-end {
-    justify-self: start;
-    border: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent);
-    padding: 8px 12px;
-    opacity: 0.7;
+  .figure-edit {
+    padding: 12px;
+    border: 1px solid var(--a-line);
+    background: var(--a-surface);
   }
 
   .figure-peek {
@@ -520,32 +466,119 @@
     display: grid;
     gap: 8px;
     text-align: left;
-    appearance: none;
-    border: 1px dashed color-mix(in srgb, var(--ink) 16%, transparent);
-    background: color-mix(in srgb, var(--ink) 2%, transparent);
+    padding: 0;
     color: inherit;
-    padding: 8px;
-    cursor: pointer;
   }
 
   .figure-peek img {
     width: 100%;
-    max-height: 220px;
+    max-height: 340px;
     object-fit: cover;
     display: block;
+    border: 1px solid var(--a-line);
+  }
+
+  .figure-peek:not(:has(img)) {
+    padding: 28px;
+    place-items: center;
+    border: 1.5px dashed var(--a-line-strong);
+    background: var(--a-sunken);
+  }
+
+  .cap {
+    font-size: 0.8125rem;
+    color: var(--a-muted);
+  }
+
+  .slash {
+    position: absolute;
+    left: 14px;
+    top: calc(100% + 4px);
+    z-index: 15;
+    width: min(320px, 80vw);
+    display: grid;
+    gap: 2px;
+    padding: 6px;
+    background: var(--a-surface);
+    border: 1px solid var(--a-line-strong);
+    box-shadow: var(--a-shadow);
+  }
+
+  .slash-item {
+    display: grid;
+    gap: 1px;
+    text-align: left;
+    padding: 8px 10px;
+    color: inherit;
+  }
+
+  .slash-item.is-active {
+    background: var(--a-accent-soft);
+  }
+
+  .s-label {
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .s-hint {
+    font-size: 0.75rem;
+    color: var(--a-muted);
+  }
+
+  .slash-foot {
+    padding: 6px 10px 2px;
+    border-top: 1px solid var(--a-line);
+    font-size: 0.6875rem;
+    color: var(--a-faint);
+  }
+
+  .add-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 12px 0 0 84px;
+  }
+
+  .hint {
+    margin-left: 90px;
+    font-size: 0.75rem;
+    color: var(--a-faint);
+    line-height: 2;
   }
 
   @media (max-width: 720px) {
     .row {
-      grid-template-columns: 56px minmax(0, 1fr) 24px;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .gutter {
-      opacity: 0.7;
+      display: none;
     }
 
-    .delete {
-      opacity: 0.7;
+    .row.is-focused .gutter {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      order: 2;
+      padding: 2px 0 6px 14px;
+    }
+
+    .block {
+      padding-left: 10px;
+    }
+
+    .add-row,
+    .hint {
+      margin-left: 0;
+    }
+
+    .field {
+      font-size: 1.0625rem;
+    }
+
+    .field.heading {
+      font-size: 1.3125rem;
     }
   }
 </style>

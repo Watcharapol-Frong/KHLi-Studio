@@ -36,9 +36,34 @@
     }
   }
 
+  let dragOver = $state(false);
+  let copied = $state('');
+
+  async function copyUrl(url: string) {
+    try {
+      await navigator.clipboard.writeText(new URL(url, location.origin).href);
+      copied = url;
+      setTimeout(() => (copied = ''), 1500);
+    } catch {
+      message = 'คัดลอกไม่สำเร็จ';
+    }
+  }
+
   async function onUpload(event: Event) {
     const input = event.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
+    await uploadOne(input.files?.[0]);
+    input.value = '';
+  }
+
+  async function onDrop(event: DragEvent) {
+    event.preventDefault();
+    dragOver = false;
+    for (const file of Array.from(event.dataTransfer?.files ?? [])) {
+      if (file.type.startsWith('image/')) await uploadOne(file);
+    }
+  }
+
+  async function uploadOne(file: File | undefined) {
     if (!file) return;
     uploading = true;
     message = '';
@@ -54,7 +79,6 @@
       message = err instanceof Error ? err.message : 'อัปโหลดไม่สำเร็จ';
     } finally {
       uploading = false;
-      input.value = '';
     }
   }
 
@@ -69,123 +93,139 @@
   });
 </script>
 
-<section class="media-page">
-  <div class="head">
+<section
+  class="page"
+  class:is-drag={dragOver}
+  aria-label="คลังรูป"
+  ondragover={(e) => {
+    e.preventDefault();
+    dragOver = true;
+  }}
+  ondragleave={(e) => {
+    if (e.currentTarget === e.target) dragOver = false;
+  }}
+  ondrop={onDrop}
+>
+  <header class="head">
     <div>
-      <h1 class="t-h2">Media</h1>
-      <p class="t-micro meta">
-        คลังรูปบน R2 · {items.length} ไฟล์
+      <h1>คลังรูป</h1>
+      <p class="a-mute sub">
+        {items.length} ไฟล์
         {#if filtered.length !== items.length}
           · แสดง {filtered.length}
         {/if}
+        · ลากรูปมาวางที่หน้านี้เพื่ออัปโหลด
       </p>
     </div>
-    <label class="upload-btn btn-text t-small">
-      {uploading ? '(กำลังอัปโหลด…)' : '(+ อัปโหลดรูป)'}
+    <label class="a-btn is-primary a-file">
+      {uploading ? 'กำลังอัปโหลด…' : '＋ อัปโหลดรูป'}
       <input type="file" accept="image/*" disabled={uploading} onchange={onUpload} />
     </label>
-  </div>
+  </header>
 
   {#if message}
-    <p class="t-micro status" aria-live="polite">{message}</p>
+    <p class="status" aria-live="polite">{message}</p>
   {/if}
 
   <label class="search">
-    <span class="t-micro sr-only">ค้นหา</span>
-    <input class="text-input" type="search" placeholder="ค้นหาชื่อไฟล์" bind:value={query} />
+    <span class="sr-only">ค้นหา</span>
+    <input class="a-input" type="search" placeholder="ค้นหาชื่อไฟล์" bind:value={query} />
   </label>
 
   {#if loading}
-    <p class="t-body">กำลังโหลด…</p>
+    <ul class="grid" aria-hidden="true">
+      {#each Array(8) as _}
+        <li class="card skeleton"><div class="thumb"></div></li>
+      {/each}
+    </ul>
   {:else if filtered.length === 0}
-    <div class="empty">
-      <p class="t-body">ยังไม่มีไฟล์ในคลัง</p>
-      <p class="t-micro meta">อัปโหลดรูป หรือใช้ปุ่มอัปโหลดใน editor</p>
+    <div class="empty a-card">
+      <p class="empty-title">{items.length ? 'ไม่พบไฟล์ที่ค้นหา' : 'ยังไม่มีรูปในคลัง'}</p>
+      <p class="a-mute">อัปโหลดจากปุ่มด้านบน หรือจากหน้าเขียนบทความ</p>
     </div>
   {:else}
-    <ul class="grid-list">
+    <ul class="grid">
       {#each filtered as item (item.key)}
-        <li>
-          <a class="card" href={item.url} target="_blank" rel="noopener">
-            <div class="thumb">
-              <img src={item.url} alt="" loading="lazy" />
-            </div>
-            <div class="meta-block">
-              <span class="t-micro key">{item.key.replace(/^articles\//, '')}</span>
-              <span class="t-micro dim">
-                {formatBytes(item.size)}
-                {#if item.uploaded}
-                  · {item.uploaded.slice(0, 10)}
-                {/if}
-              </span>
-            </div>
+        <li class="card a-card">
+          <a class="thumb" href={item.url} target="_blank" rel="noopener" title="เปิดรูปเต็ม">
+            <img src={item.url} alt="" loading="lazy" />
           </a>
+          <div class="info">
+            <span class="key" title={item.key}>{item.key.replace(/^articles\//, '')}</span>
+            <span class="dim">
+              {formatBytes(item.size)}{#if item.uploaded} · {item.uploaded.slice(0, 10)}{/if}
+            </span>
+            <button type="button" class="a-btn is-sm copy" onclick={() => copyUrl(item.url)}>
+              {copied === item.url ? 'คัดลอกแล้ว ✓' : 'คัดลอกลิงก์'}
+            </button>
+          </div>
         </li>
       {/each}
     </ul>
   {/if}
+
+  {#if dragOver}
+    <div class="drop-overlay" aria-hidden="true"><span>วางรูปเพื่ออัปโหลด</span></div>
+  {/if}
 </section>
 
 <style>
-  .media-page {
+  .page {
+    position: relative;
     display: grid;
-    gap: 16px;
-    padding-top: 24px;
+    gap: 18px;
+    max-width: 1200px;
+    min-height: 100vh;
+    align-content: start;
+    margin: 0 auto;
+    padding: 36px clamp(16px, 4vw, 48px) 80px;
   }
 
   .head {
     display: flex;
     justify-content: space-between;
+    align-items: flex-end;
     gap: 16px;
-    align-items: flex-start;
+    flex-wrap: wrap;
   }
 
-  .upload-btn {
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
+  h1 {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+    font-weight: 600;
+    line-height: 1.4;
   }
 
-  .upload-btn input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  .meta {
-    opacity: 0.65;
+  .sub {
+    font-size: 0.875rem;
   }
 
   .status {
-    opacity: 0.75;
+    font-size: 0.875rem;
+    color: var(--a-accent-text);
   }
 
-  .search input {
-    width: 100%;
+  .search .a-input {
     max-width: 420px;
   }
 
-  .grid-list {
+  .grid {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
   }
 
   .card {
     display: grid;
-    gap: 8px;
-    text-decoration: none;
-    color: inherit;
+    overflow: hidden;
   }
 
   .thumb {
-    aspect-ratio: 1;
-    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    display: block;
+    aspect-ratio: 4 / 3;
+    background: var(--a-sunken);
     overflow: hidden;
   }
 
@@ -194,37 +234,73 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.25s ease;
   }
 
-  .meta-block {
+  .thumb:hover img {
+    transform: scale(1.03);
+  }
+
+  .info {
     display: grid;
     gap: 2px;
+    padding: 10px 12px 12px;
+    font-size: 0.8125rem;
   }
 
   .key {
+    font-weight: 500;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .dim {
-    opacity: 0.55;
+    color: var(--a-faint);
+    font-size: 0.75rem;
+  }
+
+  .copy {
+    margin-top: 8px;
+    justify-self: start;
+  }
+
+  .skeleton .thumb {
+    animation: pulse 1.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes pulse {
+    from {
+      opacity: 0.5;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   .empty {
     display: grid;
-    gap: 8px;
-    padding: 24px 0;
+    justify-items: center;
+    gap: 6px;
+    padding: 56px 24px;
+    text-align: center;
   }
 
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
+  .empty-title {
+    font-weight: 600;
+  }
+
+  .drop-overlay {
+    position: fixed;
+    inset: 16px;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--a-accent);
+    background: color-mix(in srgb, var(--a-bg) 85%, transparent);
+    pointer-events: none;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--a-accent-text);
   }
 </style>

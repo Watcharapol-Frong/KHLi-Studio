@@ -122,8 +122,15 @@ export function blocksToSections(blocks: Block[]): ArticleSection[] {
 }
 
 export const SLASH_ITEMS: { type: BlockType; label: string; hint: string }[] = [
-  { type: 'heading', label: 'หัวข้อ', hint: 'เริ่ม section ใหม่สำหรับ TOC' },
-  { type: 'paragraph', label: 'ย่อหน้า', hint: 'ข้อความปกติ · อ้าง [1] [2] ได้' },
-  { type: 'callout', label: 'Callout', hint: 'กล่องเน้นในหัวข้อ' },
-  { type: 'figure', label: 'รูป', hint: 'รูปประกอบในหัวข้อ' }
+  { type: 'heading', label: 'หัวข้อ', hint: 'เริ่มหัวข้อใหม่ แสดงในสารบัญ' },
+  { type: 'paragraph', label: 'ย่อหน้า', hint: 'ข้อความปกติ อ้างอิงด้วย [1] [2]' },
+  { type: 'callout', label: 'ข้อความเน้น', hint: 'กล่องเน้นประเด็นในหัวข้อนี้' },
+  { type: 'figure', label: 'รูปประกอบ', hint: 'รูปพร้อมคำบรรยายในหัวข้อนี้' }
 ];
+
+export const BLOCK_LABELS: Record<BlockType, string> = {
+  heading: 'หัวข้อ',
+  paragraph: 'ย่อหน้า',
+  callout: 'ข้อความเน้น',
+  figure: 'รูปประกอบ'
+};

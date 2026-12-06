@@ -1,0 +1,297 @@
+/* KHLi Admin — shared tokens and primitives.
+   Scoped to .admin-shell so the public site is untouched.
+   Light/dark follow html[data-theme], same as the public site (Aqua Splash). */
+
+.admin-shell {
+  --a-bg: var(--paper);
+  --a-surface: #ffffff;
+  --a-sunken: #eef2f5;
+  --a-fg: var(--ink);
+  --a-muted: color-mix(in srgb, var(--ink) 62%, transparent);
+  --a-faint: color-mix(in srgb, var(--ink) 40%, transparent);
+  --a-line: color-mix(in srgb, var(--ink) 11%, transparent);
+  --a-line-strong: color-mix(in srgb, var(--ink) 24%, transparent);
+  --a-hover: color-mix(in srgb, var(--slate) 7%, transparent);
+  --a-accent: var(--slate);
+  --a-accent-text: var(--slate-text);
+  --a-accent-soft: var(--aqua-soft);
+  --a-on-accent: #ffffff;
+  --a-ok: #2e7d5b;
+  --a-ok-soft: color-mix(in srgb, var(--holiday) 28%, transparent);
+  --a-draft: #8a6d1f;
+  --a-draft-soft: color-mix(in srgb, var(--endive) 34%, transparent);
+  --a-danger: #b3261e;
+  --a-danger-soft: color-mix(in srgb, #b3261e 9%, transparent);
+  --a-focus: var(--slate);
+  --a-shadow: 0 1px 2px rgba(11, 31, 33, 0.05), 0 8px 24px rgba(11, 31, 33, 0.07);
+  --a-radius: 0px; /* brand is square-cornered */
+  --a-radius-sm: 0px;
+  --a-sidebar: 232px;
+
+  --focus: var(--a-focus);
+  background: var(--a-bg);
+  color: var(--a-fg);
+  color-scheme: light;
+}
+
+html[data-theme='dark'] .admin-shell {
+  --a-bg: var(--d-bg);
+  --a-surface: var(--d-bg-2);
+  --a-sunken: #0a1618;
+  --a-fg: var(--d-fg);
+  --a-muted: rgba(232, 243, 244, 0.64);
+  --a-faint: rgba(232, 243, 244, 0.42);
+  --a-line: rgba(232, 243, 244, 0.1);
+  --a-line-strong: rgba(232, 243, 244, 0.22);
+  --a-hover: rgba(138, 206, 211, 0.08);
+  --a-accent: var(--aqua);
+  --a-accent-text: var(--aqua);
+  --a-accent-soft: rgba(138, 206, 211, 0.14);
+  --a-on-accent: var(--d-bg-3);
+  --a-ok: #8fd3b3;
+  --a-ok-soft: rgba(129, 195, 167, 0.16);
+  --a-draft: #e2d98f;
+  --a-draft-soft: rgba(210, 204, 129, 0.14);
+  --a-danger: #f2a09b;
+  --a-danger-soft: rgba(242, 160, 155, 0.12);
+  --a-focus: var(--aqua);
+  --a-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+.admin-shell :focus-visible {
+  outline: 2px solid var(--a-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Buttons ---------- */
+.admin-shell .a-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--a-line-strong);
+  border-radius: var(--a-radius);
+  background: var(--a-surface);
+  color: var(--a-fg);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.admin-shell .a-btn:hover:not(:disabled) {
+  background: var(--a-hover);
+  border-color: var(--a-accent);
+}
+
+.admin-shell .a-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.admin-shell .a-btn.is-primary {
+  background: var(--a-accent);
+  border-color: var(--a-accent);
+  color: var(--a-on-accent);
+}
+
+.admin-shell .a-btn.is-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--a-accent) 86%, var(--a-fg));
+  border-color: color-mix(in srgb, var(--a-accent) 86%, var(--a-fg));
+}
+
+.admin-shell .a-btn.is-quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--a-muted);
+}
+
+.admin-shell .a-btn.is-quiet:hover:not(:disabled) {
+  color: var(--a-fg);
+  border-color: transparent;
+}
+
+.admin-shell .a-btn.is-danger {
+  color: var(--a-danger);
+}
+
+.admin-shell .a-btn.is-danger:hover:not(:disabled) {
+  background: var(--a-danger-soft);
+  border-color: var(--a-danger);
+}
+
+.admin-shell .a-btn.is-sm {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 0.8125rem;
+}
+
+.admin-shell .a-btn.is-icon {
+  width: 36px;
+  padding: 0;
+}
+
+.admin-shell .a-btn.is-icon.is-sm {
+  width: 30px;
+}
+
+/* ---------- Inputs ---------- */
+.admin-shell .a-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--a-line-strong);
+  border-radius: var(--a-radius);
+  background: var(--a-surface);
+  color: var(--a-fg);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.admin-shell textarea.a-input {
+  resize: vertical;
+  min-height: 72px;
+}
+
+.admin-shell .a-input::placeholder {
+  color: var(--a-faint);
+}
+
+.admin-shell .a-input:hover {
+  border-color: color-mix(in srgb, var(--a-accent) 50%, var(--a-line-strong));
+}
+
+.admin-shell .a-input:focus {
+  outline: none;
+  border-color: var(--a-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--a-accent) 22%, transparent);
+}
+
+.admin-shell select.a-input {
+  appearance: none;
+  padding-right: 32px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.admin-shell .a-field {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-shell .a-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--a-muted);
+}
+
+.admin-shell .a-help {
+  font-size: 0.75rem;
+  color: var(--a-faint);
+  line-height: 1.45;
+}
+
+.admin-shell .a-count {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--a-faint);
+}
+
+.admin-shell .a-count.is-over {
+  color: var(--a-danger);
+}
+
+/* ---------- Bits ---------- */
+.admin-shell .a-kbd {
+  display: inline-flex;
+  align-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--a-line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--a-radius-sm);
+  font: inherit;
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--a-muted);
+  justify-content: center;
+}
+
+.admin-shell .a-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 8px;
+  border-radius: var(--a-radius-sm);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  background: var(--a-draft-soft);
+  color: var(--a-draft);
+}
+
+.admin-shell .a-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.admin-shell .a-status[data-status='published'] {
+  background: var(--a-ok-soft);
+  color: var(--a-ok);
+}
+
+.admin-shell .a-mute {
+  color: var(--a-muted);
+}
+
+.admin-shell .a-card {
+  background: var(--a-surface);
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+}
+
+.admin-shell .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* Hidden file input inside a button-like label */
+.admin-shell .a-file {
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-shell .a-file input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
