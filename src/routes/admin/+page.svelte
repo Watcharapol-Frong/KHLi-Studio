@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { ARTICLE_CATEGORIES, type ArticleCategory } from '$lib/data/articles';
+  import type { ArticleCategory } from '$lib/data/articles';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
@@ -130,7 +130,7 @@
         <span class="sr-only">หมวด</span>
         <select class="a-input" bind:value={categoryFilter}>
           <option value="all">ทุกหมวด</option>
-          {#each ARTICLE_CATEGORIES as cat}
+          {#each data.categories as cat}
             <option value={cat}>{cat}</option>
           {/each}
         </select>

@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { motionStore } from '$lib/stores/motion.svelte';
+  import { SHOW_TAGS } from '$lib/data/features';
   import type { LayoutData } from './$types';
 
   let { data, children }: { data: LayoutData; children: import('svelte').Snippet } = $props();
@@ -11,6 +12,8 @@
   const inEditor = $derived(path.startsWith('/admin/articles/'));
   const onArticles = $derived(path === '/admin' || path.startsWith('/admin/articles'));
   const onMedia = $derived(path.startsWith('/admin/media'));
+    const onTopics = $derived(path.startsWith('/admin/topics') || path.startsWith('/admin/categories'));
+  const onTags = $derived(path.startsWith('/admin/tags'));
   const isDark = $derived(motionStore.theme === 'dark');
 
   onMount(() => motionStore.init());
@@ -44,6 +47,16 @@
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h13v11h-13z M3.5 12.5l4-4 4 4 2-2 3 3" /><circle cx="13" cy="7.5" r="1.2" /></svg>
         คลังรูป
       </a>
+      <a class="nav-item" class:is-active={onTopics} href="/admin/topics" aria-current={onTopics ? 'page' : undefined}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h5l8 8-4 4-8-8z" /><circle cx="7" cy="8" r="1.1" /></svg>
+        หมวด
+      </a>
+      {#if SHOW_TAGS}
+        <a class="nav-item" class:is-active={onTags} href="/admin/tags" aria-current={onTags ? 'page' : undefined}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3.5l-2 13 M14.5 3.5l-2 13 M3.5 7.5h13 M3 12.5h13" /></svg>
+          แท็ก
+        </a>
+      {/if}
     </nav>
 
     <div class="rail-foot">

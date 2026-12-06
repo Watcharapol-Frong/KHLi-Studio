@@ -1,14 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { beforeNavigate, goto } from '$app/navigation';
+  import { beforeNavigate, goto, invalidate } from '$app/navigation';
+  import { page } from '$app/state';
   import {
-    ARTICLE_CATEGORIES,
     type Article,
     type ArticleCategory,
     type ArticleFigure,
     type ArticleSection
   } from '$lib/data/articles';
   import type { TopicId } from '$lib/data/site';
+  import { chipStyle } from '$lib/data/badgeColors';
+  import { SHOW_TAGS } from '$lib/data/features';
   import ArticleView from '$lib/components/articles/ArticleView.svelte';
   import BlockBodyEditor from './BlockBodyEditor.svelte';
   import FigureField from './FigureField.svelte';
@@ -24,12 +26,15 @@
     subtitle: string;
     topic: TopicId;
     category: ArticleCategory;
+    topics: string[];
     publishedAt: string;
     readTime: string;
     authorIds: string;
     featured: boolean;
     coverImage: string;
     coverAlt: string;
+    cardImage: string;
+    cardAlt: string;
     summary: string;
     takeaways: string[];
     sources: string[];
@@ -48,19 +53,13 @@
     mode?: 'create' | 'edit';
   } = $props();
 
-  const TOPICS: { id: TopicId; label: string }[] = [
-    { id: 'render', label: 'Render' },
-    { id: 'interface', label: 'Interface' },
-    { id: 'craft', label: 'Craft' },
-    { id: 'systems', label: 'Systems' }
-  ];
 
   const SEO_TITLE_MAX = 60;
   const SEO_DESC_MAX = 160;
   const AUTOSAVE_MS = 5000;
 
   function emptyFigure(): ArticleFigure {
-    return { src: '', alt: '', caption: '' };
+    return { src: '', alt: '', caption: '', showOnHome: false };
   }
 
   function emptySection(): ArticleSection {
@@ -75,12 +74,15 @@
         subtitle: '',
         topic: 'render',
         category: 'บทวิเคราะห์',
+        topics: [],
         publishedAt: new Date().toISOString().slice(0, 10),
         readTime: '5 min read',
         authorIds: 'khli-editorial',
         featured: false,
         coverImage: '',
         coverAlt: '',
+        cardImage: '',
+        cardAlt: '',
         summary: '',
         takeaways: [''],
         sources: [''],
@@ -97,17 +99,20 @@
       subtitle: a.subtitle,
       topic: a.topic,
       category: a.category,
+      topics: [...(a.topics ?? [])],
       publishedAt: a.publishedAt,
       readTime: a.readTime,
       authorIds: a.authorIds.join(', '),
       featured: Boolean(a.featured),
       coverImage: a.coverImage,
       coverAlt: a.coverAlt,
+      cardImage: a.cardImage ?? '',
+      cardAlt: a.cardAlt ?? '',
       summary: a.summary,
       takeaways: a.takeaways.length ? [...a.takeaways] : [''],
       sources: a.sources.length ? [...a.sources] : [''],
       infographics: a.infographics.length
-        ? a.infographics.map((f) => ({ ...f, caption: f.caption ?? '' }))
+        ? a.infographics.map((f) => ({ ...f, caption: f.caption ?? '', showOnHome: Boolean(f.showOnHome) }))
         : [emptyFigure()],
       sections: a.sections.map((s) => ({
         heading: s.heading,
@@ -129,6 +134,80 @@
   let message = $state('');
   let uploadingKey = $state<string | null>(null);
   let coverPickerOpen = $state(false);
+  let cardPickerOpen = $state(false);
+  type Term = { name: string; color: string };
+  let adding = $state<null | 'category' | 'topic'>(null);
+  let newTerm = $state('');
+  let termError = $state('');
+  let extraCats = $state<Term[]>([]);
+  let extraTopics = $state<Term[]>([]);
+  let topicQuery = $state('');
+
+  const tax = $derived(
+    (page.data.taxonomy as { categories: Term[]; topics: Term[] } | undefined) ?? { categories: [], topics: [] }
+  );
+
+  function mergeTerms(base: Term[], extra: Term[]): Term[] {
+    const seen = new Set(base.map((t) => t.name));
+    return [...base, ...extra.filter((t) => !seen.has(t.name))];
+  }
+
+  const categoryTerms = $derived(mergeTerms(tax.categories, extraCats));
+  const categoryOptions = $derived.by(() => {
+    const list = categoryTerms.map((t) => t.name);
+    if (form.category && !list.includes(form.category)) list.push(form.category);
+    return list;
+  });
+  const categoryColor = $derived(categoryTerms.find((t) => t.name === form.category)?.color);
+  const topicTerms = $derived(mergeTerms(tax.topics, extraTopics));
+  const topicColor = (name: string) => topicTerms.find((t) => t.name === name)?.color;
+  const topicSuggestions = $derived(
+    topicTerms.filter(
+      (t) => !form.topics.includes(t.name) && t.name.toLowerCase().includes(topicQuery.trim().toLowerCase())
+    )
+  );
+
+  function toggleTopic(name: string) {
+    form.topics = form.topics.includes(name) ? form.topics.filter((t) => t !== name) : [...form.topics, name];
+  }
+
+  async function addTerm(kind: 'category' | 'topic', rawName: string) {
+    termError = '';
+    const name = rawName.trim();
+    if (!name) return;
+    const existing = (kind === 'category' ? categoryTerms : topicTerms).find((t) => t.name === name);
+    if (existing) {
+      if (kind === 'category') form.category = name;
+      else if (!form.topics.includes(name)) form.topics = [...form.topics, name];
+      newTerm = '';
+      topicQuery = '';
+      adding = null;
+      return;
+    }
+    const res = await fetch(`/api/admin/taxonomy/${kind === 'category' ? 'categories' : 'topics'}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name })
+    });
+    const data = (await res.json()) as { name?: string; items?: Term[]; error?: string };
+    if (!res.ok || !data.name) {
+      termError = data.error || 'เพิ่มไม่สำเร็จ';
+      return;
+    }
+    const created = data.items?.find((t) => t.name === data.name) ?? { name: data.name, color: 'aqua' };
+    if (kind === 'category') {
+      extraCats = [...extraCats, created];
+      form.category = created.name;
+    } else {
+      extraTopics = [...extraTopics, created];
+      form.topics = [...form.topics, created.name];
+    }
+    newTerm = '';
+    topicQuery = '';
+    adding = null;
+    void invalidate('admin:taxonomy');
+  }
+
   let showPreview = $state(false);
   let inspectorOpen = $state(false);
   let dragOver = $state(false);
@@ -163,7 +242,8 @@
     return {
       src: f.src.trim(),
       alt: f.alt.trim(),
-      ...(f.caption?.trim() ? { caption: f.caption.trim() } : {})
+      ...(f.caption?.trim() ? { caption: f.caption.trim() } : {}),
+      ...(f.showOnHome ? { showOnHome: true } : {})
     };
   }
 
@@ -244,6 +324,7 @@
       subtitle: form.subtitle,
       topic: form.topic,
       category: form.category,
+      topics: [...form.topics],
       publishedAt: form.publishedAt,
       readTime: form.readTime,
       authorIds: form.authorIds
@@ -253,6 +334,8 @@
       featured: form.featured,
       coverImage: form.coverImage.trim(),
       coverAlt: form.coverAlt.trim(),
+      cardImage: form.cardImage.trim(),
+      cardAlt: form.cardAlt.trim(),
       summary: form.summary.trim(),
       takeaways: cleanList(form.takeaways),
       sources: cleanList(form.sources),
@@ -312,6 +395,7 @@
       subtitle: form.subtitle.trim(),
       topic: form.topic,
       category: form.category,
+      topics: [...form.topics],
       publishedAt: form.publishedAt.trim(),
       readTime: form.readTime.trim(),
       authorIds: form.authorIds
@@ -321,6 +405,8 @@
       featured: form.featured,
       coverImage: form.coverImage.trim(),
       coverAlt: form.coverAlt.trim(),
+      cardImage: form.cardImage.trim(),
+      cardAlt: form.cardAlt.trim(),
       summary: form.summary.trim(),
       takeaways: cleanList(form.takeaways),
       sources: cleanList(form.sources),
@@ -816,25 +902,106 @@
 
       <!-- Classification -->
       <section class="group">
-        <h3>หมวดหมู่</h3>
-        <div class="two">
-          <div class="a-field">
-            <label class="a-label" for="f-cat">หมวด</label>
-            <select id="f-cat" class="a-input" bind:value={form.category}>
-              {#each ARTICLE_CATEGORIES as cat}
-                <option value={cat}>{cat}</option>
-              {/each}
-            </select>
-          </div>
-          <div class="a-field">
-            <label class="a-label" for="f-topic">หัวข้อหลัก</label>
-            <select id="f-topic" class="a-input" bind:value={form.topic}>
-              {#each TOPICS as t}
-                <option value={t.id}>{t.label}</option>
-              {/each}
-            </select>
-          </div>
+        <h3>หมวด</h3>
+
+        <div class="a-field">
+          <label class="a-label" for="f-cat">
+            เลือกหมวด <span class="a-help">หนึ่งบทความต่อหนึ่งหมวด</span>
+            {#if form.category}<span class="chip" style={chipStyle(categoryColor)}>{form.category}</span>{/if}
+          </label>
+          <select id="f-cat" class="a-input" bind:value={form.category}>
+            {#each categoryOptions as cat}
+              <option value={cat}>{cat}</option>
+            {/each}
+          </select>
+          {#if adding === 'category'}
+            <form
+              class="add-cat"
+              onsubmit={(e) => {
+                e.preventDefault();
+                void addTerm('category', newTerm);
+              }}
+            >
+              <input
+                class="a-input"
+                bind:value={newTerm}
+                placeholder="ชื่อหมวดใหม่"
+                aria-label="ชื่อหมวดใหม่"
+                maxlength="60"
+                onkeydown={(e) => {
+                  if (e.key === 'Escape') {
+                    e.stopPropagation();
+                    adding = null;
+                  }
+                }}
+              />
+              <button type="submit" class="a-btn is-sm is-primary" disabled={!newTerm.trim()}>เพิ่ม</button>
+              <button type="button" class="a-btn is-sm is-quiet" onclick={() => (adding = null)}>ยกเลิก</button>
+            </form>
+          {:else}
+            <div class="row-btns">
+              <button
+                type="button"
+                class="mini-link"
+                onclick={() => {
+                  adding = 'category';
+                  newTerm = '';
+                  termError = '';
+                  queueMicrotask(() => (document.querySelector('.add-cat input') as HTMLInputElement | null)?.focus());
+                }}>＋ เพิ่มหมวดใหม่</button
+              >
+              <a class="mini-link" href="/admin/topics">จัดการหมวด</a>
+            </div>
+          {/if}
         </div>
+
+        {#if SHOW_TAGS}
+        <div class="a-field">
+          <label class="a-label" for="f-topics">แท็ก <span class="a-help">เลือกได้หลายอัน</span></label>
+          {#if form.topics.length}
+            <ul class="chosen" aria-label="แท็กที่เลือก">
+              {#each form.topics as name}
+                <li>
+                  <span class="chip" style={chipStyle(topicColor(name))}>
+                    {name}
+                    <button type="button" class="chip-x" aria-label="เอาแท็ก {name} ออก" onclick={() => toggleTopic(name)}>×</button>
+                  </span>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+          <input
+            id="f-topics"
+            class="a-input"
+            bind:value={topicQuery}
+            placeholder={topicTerms.length ? 'พิมพ์เพื่อค้นหรือสร้างแท็กใหม่' : 'พิมพ์ชื่อแท็กแรก แล้วกด Enter'}
+            maxlength="60"
+            onkeydown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                const exact = topicSuggestions.find((t) => t.name === topicQuery.trim());
+                void addTerm('topic', exact?.name ?? topicQuery);
+              } else if (e.key === 'Backspace' && !topicQuery && form.topics.length) {
+                form.topics = form.topics.slice(0, -1);
+              }
+            }}
+          />
+          {#if topicSuggestions.length || topicQuery.trim()}
+            <div class="suggest" aria-label="แท็กที่มีอยู่">
+              {#each topicSuggestions.slice(0, 12) as t}
+                <button type="button" class="chip is-option" style={chipStyle(t.color)} onclick={() => toggleTopic(t.name)}>＋ {t.name}</button>
+              {/each}
+              {#if topicQuery.trim() && !topicTerms.some((t) => t.name === topicQuery.trim())}
+                <button type="button" class="a-btn is-sm" onclick={() => addTerm('topic', topicQuery)}>
+                  สร้างแท็ก "{topicQuery.trim()}"
+                </button>
+              {/if}
+            </div>
+          {/if}
+          <a class="mini-link" href="/admin/tags">จัดการแท็ก</a>
+        </div>
+        {/if}
+        {#if termError}<p class="a-help warn">{termError}</p>{/if}
       </section>
 
       <!-- Author & reading time -->
@@ -856,15 +1023,66 @@
         </div>
       </section>
 
+      <!-- Home card image -->
+      <section class="group">
+        <h3>ภาพการ์ดหน้าแรก</h3>
+        <p class="a-help">ใช้ตอนบทความนี้ถูกปักเป็นบทความแนะนำบนหน้าแรก ถ้าไม่เลือก จะใช้ภาพปกแทน</p>
+        <div class="card-pick">
+          <div class="card-thumb">
+            {#if form.cardImage || form.coverImage}
+              <img src={form.cardImage || form.coverImage} alt="" />
+            {:else}
+              <span>ยังไม่มีภาพ</span>
+            {/if}
+          </div>
+          <div class="card-side">
+            <span class="card-source">{form.cardImage ? 'ใช้ภาพที่เลือกเอง' : 'ใช้ภาพปกอยู่'}</span>
+            <div class="row-btns">
+              <label class="a-btn is-sm a-file">
+                {uploadingKey === 'card' ? 'กำลังอัปโหลด…' : 'อัปโหลด'}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
+                  disabled={uploadingKey !== null}
+                  onchange={(e) => {
+                    const input = e.currentTarget;
+                    void handleUpload('card', input.files?.[0], (url) => (form.cardImage = url)).finally(
+                      () => (input.value = '')
+                    );
+                  }}
+                />
+              </label>
+              <button type="button" class="a-btn is-sm" onclick={() => (cardPickerOpen = true)}>เลือกจากคลัง</button>
+              {#if form.cardImage}
+                <button type="button" class="a-btn is-sm is-quiet" onclick={() => { form.cardImage = ''; form.cardAlt = ''; }}>
+                  กลับไปใช้ภาพปก
+                </button>
+              {/if}
+            </div>
+          </div>
+        </div>
+        {#if form.cardImage}
+          <input class="a-input" bind:value={form.cardAlt} placeholder="คำอธิบายภาพการ์ด (alt)" aria-label="คำอธิบายภาพการ์ด" />
+        {/if}
+        {#if !form.featured}
+          <p class="a-help warn">บทความนี้ยังไม่ได้ปักเป็นบทความแนะนำ การ์ดจึงยังไม่ขึ้นหน้าแรก</p>
+        {/if}
+      </section>
+
       <!-- Infographics -->
       <section class="group">
         <h3>อินโฟกราฟิก</h3>
-        <p class="a-help">ภาพแรกจะแสดงใหญ่ข้างบทความ</p>
+        <p class="a-help">ภาพหลักแสดงใหญ่ข้างบทความ ภาพอื่นเป็นรูปย่อที่กดดูได้ ติ๊ก "แสดงในหน้าแรก" เพื่อให้ภาพขึ้นในส่วน Visual Notes</p>
         {#each form.infographics as _, i (i)}
-          <div class="figure-card">
+          <div class="figure-card" class:is-main={i === 0}>
             <div class="figure-head">
-              <span>ภาพ {i + 1}</span>
+              <span>
+                {#if i === 0}<span class="main-badge">ภาพหลัก</span>{:else}ภาพ {i + 1}{/if}
+              </span>
               <div>
+                {#if i > 0}
+                  <button type="button" class="a-btn is-quiet is-sm" onclick={() => (form.infographics = moveItem(form.infographics, i, -i))}>ตั้งเป็นภาพหลัก</button>
+                {/if}
                 <button type="button" class="a-btn is-quiet is-sm is-icon" disabled={i === 0} aria-label="เลื่อนขึ้น" onclick={() => (form.infographics = moveItem(form.infographics, i, -1))}>↑</button>
                 <button type="button" class="a-btn is-quiet is-sm is-icon" disabled={i === form.infographics.length - 1} aria-label="เลื่อนลง" onclick={() => (form.infographics = moveItem(form.infographics, i, 1))}>↓</button>
                 <button type="button" class="a-btn is-quiet is-sm is-icon is-danger" disabled={form.infographics.length <= 1} aria-label="ลบภาพนี้" onclick={() => (form.infographics = form.infographics.filter((__, idx) => idx !== i))}>×</button>
@@ -878,6 +1096,10 @@
               compact
               stacked
             />
+            <label class="check-home">
+              <input type="checkbox" bind:checked={form.infographics[i].showOnHome} disabled={!form.infographics[i].src} />
+              <span>แสดงในหน้าแรก (Visual Notes)</span>
+            </label>
           </div>
         {/each}
         <button type="button" class="a-btn is-sm" onclick={() => (form.infographics = [...form.infographics, emptyFigure()])}>
@@ -901,6 +1123,7 @@
 </div>
 
 <MediaPicker bind:open={coverPickerOpen} onSelect={(url) => (form.coverImage = url)} />
+<MediaPicker bind:open={cardPickerOpen} onSelect={(url) => (form.cardImage = url)} />
 
 <style>
   .editor {
@@ -1454,11 +1677,6 @@
     color: var(--a-draft);
   }
 
-  .two {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
 
   .figure-card {
     display: grid;
@@ -1466,6 +1684,124 @@
     padding: 12px;
     border: 1px solid var(--a-line);
     background: var(--a-bg);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    padding: 2px 8px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.5;
+    background: var(--chip-bg);
+    color: var(--chip-fg);
+  }
+
+  .chip.is-option {
+    opacity: 0.8;
+  }
+
+  .chip.is-option:hover {
+    opacity: 1;
+  }
+
+  .chip-x {
+    margin-right: -4px;
+    padding: 0 4px;
+    font-size: 0.9375rem;
+    line-height: 1;
+    color: inherit;
+  }
+
+  .chosen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .suggest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .add-cat {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .add-cat .a-input {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 0.875rem;
+  }
+
+  .figure-card.is-main {
+    border-color: var(--a-accent);
+  }
+
+  .main-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--a-accent-soft);
+    color: var(--a-accent-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .check-home {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  .check-home input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--a-accent);
+  }
+
+  .card-pick {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .card-thumb {
+    aspect-ratio: 4 / 3;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--a-sunken);
+    border: 1px solid var(--a-line);
+    font-size: 0.75rem;
+    color: var(--a-faint);
+  }
+
+  .card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card-side {
+    display: grid;
+    gap: 8px;
+  }
+
+  .card-source {
+    font-size: 0.8125rem;
+    color: var(--a-muted);
   }
 
   .figure-head {

@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { chipStyle } from '$lib/data/badgeColors';
+  import { SHOW_TAGS } from '$lib/data/features';
+  import { thaiDate, thaiReadTime } from '$lib/utils/articleFormat';
+  import ShareLinks from './ShareLinks.svelte';
   import { tick } from 'svelte';
   import { memberById } from '$lib/data/site';
   import type { Article, ArticleFigure } from '$lib/data/articles';
@@ -13,7 +17,7 @@
     article,
     preview = false,
     backHref = '/articles',
-    backLabel = '(← ดู Articles ทั้งหมด)'
+    backLabel = '(← บทความทั้งหมด)'
   }: {
     article: Article;
     preview?: boolean;
@@ -86,6 +90,32 @@
     if (!inside) closeGraphic();
   }
 
+  let progress = $state(0);
+  let proseEl: HTMLElement | undefined = $state();
+
+  $effect(() => {
+    if (preview || !proseEl) return;
+    const el = proseEl;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = el.getBoundingClientRect();
+      const total = rect.height - window.innerHeight * 0.6;
+      progress = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  });
+
   $effect(() => {
     if (preview) {
       activeSection = article.sections.length ? sectionId(0) : '';
@@ -128,6 +158,50 @@
   });
 </script>
 
+{#snippet metaBlock(cls: string)}
+  <div class="article-rail-meta {cls}">
+    {#if preview || !article.category}
+      <span class="tax-chip" style={chipStyle(article.categoryColor)}>{article.category || '—'}</span>
+    {:else}
+      <a
+        class="tax-chip tax-chip-link"
+        style={chipStyle(article.categoryColor)}
+        href="/articles?topic={encodeURIComponent(article.category)}"
+        title="ดูบทความในหมวดนี้">{article.category}</a
+      >
+    {/if}
+    {#if SHOW_TAGS && article.topics?.length}
+      <ul class="tax-chips" aria-label="แท็ก">
+        {#each article.topics as name}
+          <li><span class="tax-chip is-topic t-micro" style={chipStyle(article.topicColors?.[name])}>{name}</span></li>
+        {/each}
+      </ul>
+    {/if}
+    <p class="t-micro tnum article-meta-line">
+      <time datetime={article.publishedAt}>{thaiDate(article.publishedAt) || '—'}</time>
+      {#if article.readTime}<span aria-hidden="true">·</span> {thaiReadTime(article.readTime)}{/if}
+    </p>
+    <p class="t-micro">โดย {authorLine || '—'}</p>
+  </div>
+{/snippet}
+
+{#snippet tocList()}
+  <ol class="article-toc-list">
+    {#each article.sections as section, i (section.heading + i)}
+      {@const id = sectionId(i)}
+      <li>
+        <a
+          class="article-toc-link t-small"
+          class:is-active={activeSection === id}
+          href="#{id}"
+        >
+          {section.heading || `Section ${i + 1}`}
+        </a>
+      </li>
+    {/each}
+  </ol>
+{/snippet}
+
 {#snippet richText(parts: FootnotePart[])}
   {#each parts as part, i (i)}
     {#if part.type === 'text'}
@@ -142,6 +216,10 @@
     {/if}
   {/each}
 {/snippet}
+
+{#if !preview}
+  <div class="article-progress" aria-hidden="true" style="transform: scaleX({progress})"></div>
+{/if}
 
 <section
   class="sub-sec article-reading"
@@ -164,32 +242,12 @@
           <a class="btn-text t-micro u-anim" href={backHref}>{backLabel}</a>
         {/if}
 
-        <div class="article-rail-meta">
-          <span class="track-chip track-chip-{article.topic}">{article.category}</span>
-          <p class="t-micro tnum">
-            <time datetime={article.publishedAt}>{article.publishedAt || '—'}</time>
-            · {article.readTime || '—'}
-          </p>
-          <p class="t-micro">โดย {authorLine || '—'}</p>
-        </div>
+        {@render metaBlock('is-rail')}
 
         {#if article.sections.length > 0}
-          <nav class="article-toc" aria-label="ในบทความนี้">
+          <nav class="article-toc is-rail" aria-label="ในบทความนี้">
             <p class="t-micro article-toc-label">(ในบทความนี้)</p>
-            <ol class="article-toc-list">
-              {#each article.sections as section, i (section.heading + i)}
-                {@const id = sectionId(i)}
-                <li>
-                  <a
-                    class="article-toc-link t-small"
-                    class:is-active={activeSection === id}
-                    href="#{id}"
-                  >
-                    {section.heading || `Section ${i + 1}`}
-                  </a>
-                </li>
-              {/each}
-            </ol>
+            {@render tocList()}
           </nav>
         {/if}
       </div>
@@ -235,12 +293,13 @@
       {/if}
     </aside>
 
-    <div class="col-5-12 article-main">
+    <div class="col-5-12 article-main" bind:this={proseEl}>
       <header class="article-header">
         <h1 class="t-h1" tabindex="-1">{article.title || 'ไม่มีชื่อเรื่อง'}</h1>
         {#if article.subtitle}
           <p class="t-lead article-deck">{article.subtitle}</p>
         {/if}
+        {@render metaBlock('is-inline')}
       </header>
 
       {#if article.takeaways.length > 0}
@@ -252,6 +311,13 @@
             {/each}
           </ul>
         </aside>
+      {/if}
+
+      {#if article.sections.length > 1}
+        <details class="article-toc-inline">
+          <summary class="t-small">ในบทความนี้ ({article.sections.length} หัวข้อ)</summary>
+          {@render tocList()}
+        </details>
       {/if}
 
       <article class="article-prose">
@@ -286,7 +352,7 @@
         {#if sources.length}
           <footer class="article-sources meta-box" aria-labelledby="article-sources-heading">
             <div>
-              <h2 class="t-micro" id="article-sources-heading">(แหล่งข้อมูล · Sources)</h2>
+              <h2 class="t-micro" id="article-sources-heading">(แหล่งข้อมูล)</h2>
               <ol class="article-sources-list">
                 {#each sources as source, i}
                   {@const n = i + 1}
@@ -300,6 +366,13 @@
               </ol>
             </div>
           </footer>
+        {/if}
+
+        {#if !preview}
+          <div class="article-end">
+            <ShareLinks title={article.title} />
+            <a class="btn-text t-small u-anim" href={backHref}>{backLabel}</a>
+          </div>
         {/if}
       </article>
     </div>

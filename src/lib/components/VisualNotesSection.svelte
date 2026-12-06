@@ -1,14 +1,52 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { VISUAL_NOTES, type VisualNote } from '$lib/data/visualNotes';
+  import { VISUAL_NOTES } from '$lib/data/visualNotes';
+  import type { Article } from '$lib/data/articles';
+
+  let { articles = [] }: { articles?: Article[] } = $props();
+
+  interface VisualNote {
+    id: string;
+    code: string;
+    category: string;
+    title: string;
+    image?: string;
+    alt: string;
+    article: string;
+  }
+
+  // Infographics marked "show on home" in the CMS win; the static list is the fallback.
+  const cmsNotes = $derived(
+    articles.flatMap((a) =>
+      a.infographics
+        .filter((f) => f.showOnHome && f.src)
+        .map((f) => ({
+          title: f.caption || a.title,
+          image: f.src,
+          alt: f.alt || a.title,
+          category: a.category,
+          article: a.slug
+        }))
+    )
+  );
+
+  const notes = $derived<VisualNote[]>(
+    cmsNotes.length
+      ? cmsNotes.map((n, i) => ({
+          ...n,
+          id: `cms-vn-${i}`,
+          code: `VN-${String(i + 1).padStart(2, '0')}`
+        }))
+      : VISUAL_NOTES
+  );
 
   let activeNote = $state<VisualNote | null>(null);
   let dialogEl: HTMLDialogElement | undefined = $state();
   let closeBtn: HTMLButtonElement | undefined = $state();
   let lastTrigger: HTMLButtonElement | null = null;
 
-  const leftNotes = VISUAL_NOTES.filter((_, i) => i % 2 === 0);
-  const rightNotes = VISUAL_NOTES.filter((_, i) => i % 2 === 1);
+  const leftNotes = $derived(notes.filter((_, i) => i % 2 === 0));
+  const rightNotes = $derived(notes.filter((_, i) => i % 2 === 1));
 
   async function openLightbox(note: VisualNote, trigger: HTMLButtonElement) {
     if (!note.image) return;

@@ -1,11 +1,9 @@
 import type { TopicId } from './site';
 
-export type ArticleCategory =
-  | 'บทความเชิงลึก'
-  | 'บทวิเคราะห์'
-  | 'เบื้องหลังและวิธีคิด'
-  | 'ข่าวสาร';
+/** Category name. The live list is stored in D1 (article_categories) and edited in /admin/categories. */
+export type ArticleCategory = string;
 
+/** Default categories: seed for D1 and fallback when D1 is unavailable. */
 export const ARTICLE_CATEGORIES: ArticleCategory[] = [
   'บทความเชิงลึก',
   'บทวิเคราะห์',
@@ -17,6 +15,8 @@ export interface ArticleFigure {
   src: string;
   alt: string;
   caption?: string;
+  /** Infographics only: also show this image in the home page's Visual Notes wall. */
+  showOnHome?: boolean;
 }
 
 export interface ArticleSection {
@@ -42,14 +42,23 @@ export interface Article {
   id: string;
   title: string;
   subtitle: string;
+  /** Legacy: KHLi brand pillar. Not an article topic; kept for old data only. */
   topic: TopicId;
   category: ArticleCategory;
+  /** Article topics (หัวข้อ), managed in /admin/topics. */
+  topics?: string[];
+  /** Badge colors (keys of BADGE_COLORS), filled in by the server. */
+  categoryColor?: string;
+  topicColors?: Record<string, string>;
   publishedAt: string;
   readTime: string;
   authorIds: string[];
   featured?: boolean;
   coverImage: string;
   coverAlt: string;
+  /** Home page card image. Empty or missing falls back to coverImage. */
+  cardImage?: string;
+  cardAlt?: string;
   summary: string;
   takeaways: string[];
   /** Sidebar gallery (hero + thumbs → lightbox). */

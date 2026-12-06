@@ -37,12 +37,12 @@
 html[data-theme='dark'] .admin-shell {
   --a-bg: var(--d-bg);
   --a-surface: var(--d-bg-2);
-  --a-sunken: #0a1618;
+  --a-sunken: #0E0C11;
   --a-fg: var(--d-fg);
-  --a-muted: rgba(232, 243, 244, 0.64);
-  --a-faint: rgba(232, 243, 244, 0.42);
-  --a-line: rgba(232, 243, 244, 0.1);
-  --a-line-strong: rgba(232, 243, 244, 0.22);
+  --a-muted: rgba(245, 242, 247, 0.64);
+  --a-faint: rgba(245, 242, 247, 0.42);
+  --a-line: rgba(245, 242, 247, 0.1);
+  --a-line-strong: rgba(245, 242, 247, 0.22);
   --a-hover: rgba(138, 206, 211, 0.08);
   --a-accent: var(--aqua);
   --a-accent-text: var(--aqua);

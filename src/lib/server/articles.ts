@@ -23,6 +23,9 @@ interface ArticleRow {
   featured: number;
   cover_image: string;
   cover_alt: string;
+  card_image?: string | null;
+  topics?: string | null;
+  card_alt?: string | null;
   summary: string;
   takeaways: string;
   infographics: string;
@@ -55,6 +58,9 @@ export interface ArticleInput {
   featured?: boolean;
   coverImage: string;
   coverAlt: string;
+  cardImage?: string;
+  cardAlt?: string;
+  topics?: string[];
   summary: string;
   takeaways: string[];
   infographics: ArticleFigure[];
@@ -85,6 +91,9 @@ function rowToArticle(row: ArticleRow, sections: ArticleSection[]): ArticleRecor
     featured: Boolean(row.featured),
     coverImage: row.cover_image,
     coverAlt: row.cover_alt,
+    cardImage: row.card_image ?? '',
+    topics: parseJson<string[]>(row.topics ?? '[]', []),
+    cardAlt: row.card_alt ?? '',
     summary: row.summary,
     takeaways: parseJson<string[]>(row.takeaways, []),
     infographics: parseJson<ArticleFigure[]>(row.infographics, []),
@@ -162,7 +171,7 @@ export async function listArticles(
     const sections = await loadSections(db, row.id);
     articles.push(rowToArticle(row, sections));
   }
-  return articles;
+  return withColors(db, articles);
 }
 
 export async function getArticleBySlug(
@@ -194,7 +203,8 @@ export async function getArticleBySlug(
   }
 
   const sections = await loadSections(env.DB, row.id);
-  return rowToArticle(row, sections);
+  const [withC] = await withColors(env.DB, [rowToArticle(row, sections)]);
+  return withC;
 }
 
 export async function getArticleById(
@@ -209,6 +219,27 @@ export async function getArticleById(
 
   const sections = await loadSections(env.DB, row.id);
   return rowToArticle(row, sections);
+}
+
+/** Attach badge colors from the category/topic tables. Silent if they don't exist yet. */
+async function withColors<T extends Article>(db: D1Database, list: T[]): Promise<T[]> {
+  const cat = new Map<string, string>();
+  const top = new Map<string, string>();
+  try {
+    const [c, t] = await Promise.all([
+      db.prepare(`SELECT name, color FROM article_categories`).all<{ name: string; color: string }>(),
+      db.prepare(`SELECT name, color FROM article_topics`).all<{ name: string; color: string }>()
+    ]);
+    for (const r of c.results ?? []) cat.set(r.name, r.color);
+    for (const r of t.results ?? []) top.set(r.name, r.color);
+  } catch {
+    return list;
+  }
+  return list.map((a) => ({
+    ...a,
+    categoryColor: cat.get(a.category),
+    topicColors: Object.fromEntries((a.topics ?? []).map((n) => [n, top.get(n) ?? 'aqua']))
+  }));
 }
 
 function newId(): string {
@@ -237,9 +268,9 @@ export async function saveArticle(
     .prepare(
       `INSERT INTO articles (
         id, slug, title, subtitle, topic, category, published_at, read_time,
-        author_ids, featured, cover_image, cover_alt, summary, takeaways,
-        infographics, sources, status, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        author_ids, featured, cover_image, cover_alt, card_image, card_alt, summary, takeaways,
+        infographics, sources, topics, status, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         slug = excluded.slug,
         title = excluded.title,
@@ -252,10 +283,13 @@ export async function saveArticle(
         featured = excluded.featured,
         cover_image = excluded.cover_image,
         cover_alt = excluded.cover_alt,
+        card_image = excluded.card_image,
+        card_alt = excluded.card_alt,
         summary = excluded.summary,
         takeaways = excluded.takeaways,
         infographics = excluded.infographics,
         sources = excluded.sources,
+        topics = excluded.topics,
         status = excluded.status,
         updated_at = excluded.updated_at`
     )
@@ -272,10 +306,13 @@ export async function saveArticle(
       input.featured ? 1 : 0,
       input.coverImage,
       input.coverAlt,
+      input.cardImage ?? '',
+      input.cardAlt ?? '',
       input.summary,
       JSON.stringify(input.takeaways),
       JSON.stringify(input.infographics),
       JSON.stringify(input.sources),
+      JSON.stringify([...new Set((input.topics ?? []).map((t) => String(t).trim()).filter(Boolean))]),
       input.status,
       createdAt,
       now

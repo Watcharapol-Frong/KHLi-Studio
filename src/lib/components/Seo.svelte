@@ -35,6 +35,8 @@
   const canonical = $derived(absoluteUrl(path ?? page.url.pathname));
   const imageUrl = $derived(absoluteUrl(image));
   const blockIndex = $derived(NOINDEX || noindex);
+  // Size/type are only known for the default OG image.
+  const isDefaultImage = $derived(image === OG_IMAGE_PATH);
 </script>
 
 <svelte:head>
@@ -52,9 +54,11 @@
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={imageUrl} />
   <meta property="og:image:secure_url" content={imageUrl} />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content={OG_IMAGE_WIDTH} />
-  <meta property="og:image:height" content={OG_IMAGE_HEIGHT} />
+  {#if isDefaultImage}
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={OG_IMAGE_WIDTH} />
+    <meta property="og:image:height" content={OG_IMAGE_HEIGHT} />
+  {/if}
   <meta property="og:image:alt" content={imageAlt} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />

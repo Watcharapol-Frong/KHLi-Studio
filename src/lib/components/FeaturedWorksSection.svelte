@@ -46,8 +46,9 @@
           subtitle: a.subtitle,
           topic: a.topic,
           meta: `${a.readTime} · ${a.category}`,
-          coverImage: a.coverImage,
-          coverAlt: a.coverAlt
+          // Home card image is optional; fall back to the article cover.
+          coverImage: a.cardImage || a.coverImage,
+          coverAlt: a.cardImage ? a.cardAlt || a.coverAlt : a.coverAlt
         }))
     ].slice(0, 2)
   );

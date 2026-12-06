@@ -147,7 +147,7 @@
 
     function getColors() {
       return motionStore.theme === 'dark'
-        ? { bg: '#0C1A1C', fg: TOKENS.sodium }
+        ? { bg: '#121015', fg: TOKENS.sodium }
         : { bg: TOKENS.sodium, fg: TOKENS.ink };
     }
 

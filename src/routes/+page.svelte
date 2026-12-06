@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { chipStyle, rowStyle } from '$lib/data/badgeColors';
   import { onMount } from 'svelte';
   import { HERO_COPY, SITE_META } from '$lib/data/site';
   import { STORIES } from '$lib/data/stories';
@@ -136,14 +137,14 @@
       <p class="t-micro section-kicker">บทความเชิงลึก บทวิเคราะห์ และข่าวสาร</p>
       <div class="index-list">
         {#each articles as article (article.slug)}
-          <a class="index-row" href="/articles/{article.slug}" data-track={article.topic}>
+          <a class="index-row" href="/articles/{article.slug}" data-tax style={rowStyle(article.categoryColor)}>
             <div class="t-micro tnum">
               {article.publishedAt} · {article.readTime}
             </div>
             <div class="t-small index-title">{article.title}</div>
             <div class="t-micro index-meta">
               <span>{article.subtitle.slice(0, 62)}…</span>
-              <span class="track-chip track-chip-{article.topic}">{article.category}</span>
+              <span class="tax-chip" style={chipStyle(article.categoryColor)}>{article.category}</span>
             </div>
           </a>
         {/each}
@@ -155,4 +156,4 @@
   </div>
 </section>
 
-<VisualNotesSection />
+<VisualNotesSection articles={articles} />
