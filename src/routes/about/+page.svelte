@@ -88,9 +88,9 @@
   <div class="grid">
     <p class="col-1-3 t-micro">(Team · ทีมงาน)</p>
     <div class="col-5-12">
-      <h2 class="t-h2">ผู้คนเบื้องหลัง khli.studio</h2>
+      <h2 class="t-h2">คนทำงานเบื้องหลังคลี่</h2>
       <p class="t-body" style="margin-top:16px;">
-        ทีมทำงานที่ร่วมกันค้นคว้าข้อมูล ออกแบบภาพ และพัฒนาเรื่องเล่าของคลี่
+        ทีมเล็กๆ ที่ช่วยกันค้นข้อมูล ออกแบบภาพ และเขียนเรื่องเล่าของคลี่
       </p>
     </div>
     <div class="col-full team-grid">

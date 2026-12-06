@@ -85,7 +85,7 @@
     <div class="about-para-2">
       <p class="t-body reveal-text">{HERO_COPY.aboutP2}</p>
       <p style="margin-top:16px;">
-        <a class="btn-text t-micro u-always" href="/about">อ่านข้อมูลเพิ่มเติม</a>
+        <a class="btn-text t-micro u-always" href="/about">รู้จักคลี่ให้มากขึ้น</a>
       </p>
     </div>
   </div>
@@ -97,7 +97,7 @@
   <div class="grid">
     <p class="col-1-3 t-micro">(Published)</p>
     <h2 class="col-5-12 t-h2 reveal-text">
-      ผลงานจากคลี่ ทั้ง Stories เชิงสำรวจ และ Articles เชิงลึก
+      งานที่คลี่เผยแพร่แล้ว ทั้ง Stories และ Articles
     </h2>
   </div>
   <div class="grid home-dual-cols">
@@ -108,14 +108,14 @@
         bold: true
       })}
       <h3 class="t-lead">Scrollytelling</h3>
-      <p class="t-micro section-kicker">เรื่องเล่าชวนสำรวจความเชื่อมโยง</p>
+      <p class="t-micro section-kicker">เลื่อนอ่านไปพร้อมภาพและข้อมูล</p>
       <div class="index-list">
         {#each STORIES as story (story.slug)}
           <a class="index-row" href="/stories/{story.slug}" data-track={story.topic}>
             <div class="t-micro tnum">{story.publishedAt} · {story.readTime}</div>
             <div class="t-small index-title">{story.title}</div>
             <div class="t-micro index-meta">
-              <span>{story.steps.length} interactive frames</span>
+              <span>{story.steps.length} เฟรม</span>
               <span class="track-chip track-chip-{story.topic}">{story.category}</span>
             </div>
           </a>
@@ -133,7 +133,7 @@
         bold: true
       })}
       <h3 class="t-lead">Editorial</h3>
-      <p class="t-micro section-kicker">สำหรับบทความเชิงลึก บทวิเคราะห์ และข่าวสาร</p>
+      <p class="t-micro section-kicker">บทความเชิงลึก บทวิเคราะห์ และข่าวสาร</p>
       <div class="index-list">
         {#each articles as article (article.slug)}
           <a class="index-row" href="/articles/{article.slug}" data-track={article.topic}>

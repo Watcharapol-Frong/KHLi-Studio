@@ -28,7 +28,7 @@ function readInitialTheme(): ThemeMode {
   } catch {
     // Ignore storage errors
   }
-  return 'light';
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 class MotionController {

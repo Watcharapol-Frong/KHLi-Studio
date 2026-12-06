@@ -8,7 +8,6 @@
   let { data }: { data: PageData } = $props();
 
   const story = $derived(data.story);
-  const topic = $derived(topicById(story.topic));
   const authors = $derived(story.authorIds.map((id) => memberById(id)));
 </script>
 
@@ -43,7 +42,7 @@
     <p class="col-5-12 t-body">{story.summary}</p>
   </div>
 
-  <ScrollyStage steps={story.steps} accentColor={topic.chipBg} />
+  <ScrollyStage steps={story.steps} />
 
   <div class="grid">
     <div class="col-full meta-box">
@@ -63,7 +62,7 @@
   <div class="grid">
     <p class="col-1-3 t-micro">(Next stories)</p>
     <div class="col-5-12">
-      <h2 class="t-h2">สำรวจเรื่องอื่นต่อ</h2>
+      <h2 class="t-h2">อ่านเรื่องอื่นต่อ</h2>
     </div>
     <div class="col-full">
       <div class="stories-grid">

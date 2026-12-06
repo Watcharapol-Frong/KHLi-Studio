@@ -71,17 +71,17 @@
 
 <Seo
   title="Stories{SITE_META.siteTitleSuffix}"
-  description="สำรวจเรื่องใกล้ตัวผ่านข้อมูลและภาพเล่าเรื่องแบบ Interactive Scrollytelling จาก KHLi Studio"
+  description="เรื่องใกล้ตัวที่เล่าด้วยข้อมูลและภาพแบบ Scrollytelling เลื่อนอ่านแล้วค่อยๆ เห็นบริบทและที่มา จาก KHLi Studio"
 />
 
 <section class="sub-sec" data-surface="paper" data-pager="Stories">
   <div class="grid">
     <p class="col-1-3 t-micro">(Stories)</p>
     <div class="col-5-12">
-      <h1 class="t-h1" tabindex="-1">สำรวจเรื่องใกล้ตัวผ่านข้อมูลและภาพเล่าเรื่อง</h1>
+      <h1 class="t-h1" tabindex="-1">เรื่องใกล้ตัว ที่เลื่อนอ่านไปพร้อมข้อมูลและภาพ</h1>
       <p class="t-body" style="margin-top:16px;">
-        งานเล่าเรื่องแบบ Interactive Scrollytelling ที่ชวนเลื่อนดูข้อมูลและภาพประกอบ
-        เพื่อคลี่ดูบริบทและที่มาของเรื่องราวรอบตัว
+        แต่ละเรื่องจะค่อยๆ เผยข้อมูลและภาพตามจังหวะที่คุณเลื่อน
+        ให้เห็นบริบทและที่มาของเรื่องรอบตัวทีละชั้น
       </p>
     </div>
 
@@ -127,7 +127,7 @@
     <div class="col-full">
       {#if filtered.length === 0}
         <div class="catalog-empty">
-          <p class="t-lead">ไม่พบเรื่องเล่าที่ตรงกับคำค้นหา</p>
+          <p class="t-lead">ยังไม่มีเรื่องที่ตรงกับคำค้นนี้</p>
           <button type="button" class="btn-text t-small u-anim" onclick={clearFilters}>
             (ล้างตัวกรองทั้งหมด)
           </button>

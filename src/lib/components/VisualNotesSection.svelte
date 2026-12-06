@@ -113,9 +113,9 @@
     <p class="col-1-3 t-micro">(Visual Notes)</p>
     <div class="col-5-12">
       <h2 class="t-h2 reveal-text">
-        สรุปหนึ่งประเด็นในภาพเดียว ผ่าน Infographic
+        หนึ่งประเด็น สรุปไว้ในภาพเดียว
       </h2>
-      <p class="t-micro" style="margin-top:12px;opacity:0.78;">(กดที่ภาพเพื่อขยายดูขนาดเต็ม)</p>
+      <p class="t-micro" style="margin-top:12px;opacity:0.78;">(กดที่ภาพเพื่อดูขนาดเต็ม)</p>
     </div>
   </div>
 

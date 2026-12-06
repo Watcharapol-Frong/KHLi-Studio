@@ -91,7 +91,7 @@
   <div class="grid">
     <p class="col-1-3 t-micro">(Featured Works)</p>
     <h2 class="col-5-12 t-h2 t-paper reveal-text">
-      สำรวจเรื่องใกล้ตัวผ่านข้อมูลและภาพเล่าเรื่อง
+      เรื่องใกล้ตัว เล่าด้วยข้อมูลและภาพ
     </h2>
   </div>
 

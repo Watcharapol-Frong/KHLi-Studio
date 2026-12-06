@@ -48,7 +48,7 @@
 
 <Seo
   title="Articles{SITE_META.siteTitleSuffix}"
-  description="บทความเชิงลึก บทวิเคราะห์ เบื้องหลังวิธีคิด และข่าวสารด้านข้อมูลจาก KHLi Studio"
+  description="บทความเชิงลึก บทวิเคราะห์ เบื้องหลังวิธีคิด และข่าวสารเรื่องข้อมูล จาก KHLi Studio"
 />
 
 <section class="sub-sec" data-surface="paper" data-pager="Articles">
@@ -57,8 +57,8 @@
     <div class="col-5-12">
       <h1 class="t-h1" tabindex="-1">บทความเชิงลึก บทวิเคราะห์ และข่าวสาร</h1>
       <p class="t-body" style="margin-top:16px;">
-        งานเขียนที่ชวนขยายบริบทเบื้องหลังตัวเลข ตั้งคำถามกับข้อมูลรอบตัว
-        และบันทึกวิธีคิดจากการทำงานของคลี่
+        งานเขียนที่พาไปดูเบื้องหลังตัวเลข ตั้งคำถามกับข้อมูลรอบตัว
+        และเล่าว่าคลี่คิดและทำงานกันอย่างไร
       </p>
     </div>
 
@@ -104,7 +104,7 @@
     <div class="col-full">
       {#if filtered.length === 0}
         <div class="catalog-empty">
-          <p class="t-lead">ไม่พบบทความที่ตรงกับคำค้นหา</p>
+          <p class="t-lead">ยังไม่มีบทความที่ตรงกับคำค้นนี้</p>
           <button type="button" class="btn-text t-small u-anim" onclick={clearFilters}>
             (ล้างตัวกรองทั้งหมด)
           </button>

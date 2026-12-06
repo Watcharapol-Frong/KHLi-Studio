@@ -7,17 +7,20 @@
 
   interface Props {
     steps: StoryStep[];
-    accentColor: string;
   }
 
-  let { steps, accentColor }: Props = $props();
+  let { steps }: Props = $props();
   let activeIndex = $state(0);
   let stepEls: (HTMLElement | null)[] = [];
 
   const isDark = $derived(motionStore.theme === 'dark');
-  const textFill = $derived(isDark ? '#F5F2F7' : TOKENS.ink);
-  const baseBarFill = $derived(isDark ? '#F5F2F7' : TOKENS.ink);
-  const gridStroke = $derived(isDark ? 'rgba(245,242,247,0.18)' : 'rgba(10,10,10,0.16)');
+  // Chart palette: Green-Blue Slate / Aqua Splash for base bars, Mauveglow for the highlighted value.
+  // Light: slate #3A8284 (4.2:1 on Bright White), deep mauve #B9666B (3.8:1).
+  // Dark: aqua #8ACED3 (9:1 on #132426), lifted mauve #DE9A9D (7:1).
+  const textFill = $derived(isDark ? '#E8F3F4' : TOKENS.ink);
+  const baseBarFill = $derived(isDark ? TOKENS.sodium : TOKENS.blue);
+  const highlightFill = $derived(isDark ? '#DE9A9D' : '#B9666B');
+  const gridStroke = $derived(isDark ? 'rgba(232,243,244,0.18)' : 'rgba(11,31,33,0.16)');
 
   const activeStep = $derived(steps[activeIndex] ?? steps[0]);
 
@@ -92,7 +95,7 @@
           aria-pressed={idx === activeIndex ? 'true' : 'false'}
           onclick={() => (activeIndex = idx)}
         >
-          {idx === activeIndex ? '(เฟรมที่กำลังแสดง)' : '(ดูเฟรมนี้)'}
+          {idx === activeIndex ? '(กำลังดูอยู่)' : '(ดูเฟรมนี้)'}
         </button>
       </article>
     {/each}
@@ -160,7 +163,7 @@
               {y}
               width={w}
               height={h}
-              fill={d.highlight ? accentColor : baseBarFill}
+              fill={d.highlight ? highlightFill : baseBarFill}
               shape-rendering="crispEdges"
             />
             <text
