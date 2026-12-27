@@ -109,7 +109,7 @@ export const SITE_META = {
     studio: 'KHLi Studio',
     city: 'Bangkok',
     country: 'Thailand',
-    email: 'frongbook@hotmail.com'
+    email: 'hello@khli.studio'
   },
   siteTitleSuffix: ' — KHLi',
   homeTitle: 'KHLi — Data Scrollytelling Media & Visual Journalism',
@@ -391,11 +391,11 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: 'เอาอินโฟกราฟิกหรือกราฟของคลี่ไปแชร์ต่อได้ไหม?',
-    a: 'ได้เลยครับ จะแชร์ต่อ ใช้สอน หรือใช้ประกอบการพูดคุยก็ได้ ขอแค่ให้เครดิต khli.studio และแหล่งข้อมูลต้นทาง ถ้าจะเอาไปใช้ในงานอื่นหรือดัดแปลงต่อ ส่งอีเมลมาคุยกันก่อนได้ที่ frongbook@hotmail.com'
+    a: 'ได้เลยครับ จะแชร์ต่อ ใช้สอน หรือใช้ประกอบการพูดคุยก็ได้ ขอแค่ให้เครดิต khli.studio และแหล่งข้อมูลต้นทาง ถ้าจะเอาไปใช้ในงานอื่นหรือดัดแปลงต่อ ส่งอีเมลมาคุยกันก่อนได้ที่ hello@khli.studio'
   },
   {
     q: 'อยากเสนอเรื่องให้คลี่ หรือเจอข้อมูลผิด ต้องทำอย่างไร?',
-    a: 'ถ้ามีเรื่องใกล้ตัวที่อยากให้ลองคลี่ดู หรือเจอข้อมูลที่ไม่ถูกต้อง ส่งรายละเอียดมาได้ที่ frongbook@hotmail.com เรายินดีรับฟังและจะแก้ให้ถูกต้องครับ'
+    a: 'ถ้ามีเรื่องใกล้ตัวที่อยากให้ลองคลี่ดู หรือเจอข้อมูลที่ไม่ถูกต้อง ส่งรายละเอียดมาได้ที่ hello@khli.studio เรายินดีรับฟังและจะแก้ให้ถูกต้องครับ'
   }
 ];
 
@@ -446,8 +446,8 @@ export const ABOUT_CONTENT: AboutContent = {
     description:
       'ตอนนี้คลี่ยังเป็นสตูดิโอเล็กๆ ถ้าคุณมีประเด็นใกล้ตัว มีชุดข้อมูลน่าสนใจ หรืออยากชวนทำโปรเจกต์สื่อสารข้อมูลเล็กๆ ด้วยกัน ทักมาคุยก่อนได้เลยครับ',
     ctaLabel: 'ส่งอีเมลหาเรา →',
-    href: 'mailto:frongbook@hotmail.com?subject=Say%20Hi%20%E2%80%94%20KHLi%20Studio',
-    note: 'frongbook@hotmail.com'
+    href: 'mailto:hello@khli.studio?subject=Say%20Hi%20%E2%80%94%20KHLi%20Studio',
+    note: 'hello@khli.studio'
   }
 };
 
